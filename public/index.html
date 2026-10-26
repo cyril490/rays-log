@@ -293,7 +293,7 @@ const DAYS=[
   I("Relaxed dead hang","2 × 20 to 30 s","Let the spine decompress. Feet can touch the floor if needed.")]),
  E(EVE_LOW())
 ]},
-{key:"tue",short:"Tue",long:"Tuesday",title:"Lower A · Athletic legs, squat",focus:"Athlete legs, not bodybuilder legs: one heavy squat for strength, then single leg, side to side and springy tendon work. Knee friendly.",stages:[
+{key:"tue",short:"Tue",long:"Tuesday",title:"Lower A · Athletic legs, squat",focus:"Athlete legs, not bodybuilder legs: vertical jumps while fresh, one heavy squat for strength, then single leg, side to side and springy tendon work. Knee friendly.",stages:[
  S("Warm up",5,[
   I("Backward walking on treadmill","3 min, slow, slight incline","Hold the rails lightly. Works the quads with very little knee stress. Great for your knee."),
   I("Easy cycle","2 min","Spin light.")]),
@@ -307,9 +307,12 @@ const DAYS=[
   I("Wall sit, thighs above parallel","@iso","Back flat on the wall, knees about 60° bent, not deep. Effort 7 out of 10. Isometrics like this calm tendon pain and prime the knee."),
   I("Leg extension hold at mid range","@iso","Moderate weight, hold with the knee bent about 60°. Pain must stay at 3 out of 10 or lower.",{kg:1})]),
  S("Main strength",35,[
+  I("Low box jump","3 × 3, step down","Box about 30 cm. Swing the arms, jump up, land softly and quietly on the box, stand tall, step down. Rest until fresh. Landing on a box keeps knee impact low. Only if knee pain is 0 to 2.",{until:4}),
+  I("Box jump, higher","4 × 3, step down","Box about 45 cm. Same quiet landing, full reset between jumps. Only if knee pain is 0 to 2.",{from:5,until:8}),
+  I("Jump and reach","4 × 3, full rest","Stand under a high target (a wall mark, a branch, the top of the rack). Quick dip, swing the arms, jump as high as you can and touch it. Land softly on both feet. Raise the target as you improve. This is your vertical jump. Only if knee pain is 0 to 2.",{from:9}),
   I("Goblet squat to a bench","@main · rest 2 min","Hold a dumbbell at the chest, sit back to touch a bench, stand up. 3 seconds down, knees track over the toes.",{kg:1,n5:"Barbell back squat to parallel",c5:"Brace before each rep, 3 seconds down to parallel, knees track over the toes, drive up. Rest 2 to 3 min."}),
   I("Pogo hops, small and quick","3 × 20 contacts","Stay on the balls of the feet, knees almost straight, bounce off the floor like a spring. Builds Achilles stiffness and foot speed. Only if knee pain is 0 to 2.",{from:5}),
-  I("Dumbbell reverse lunge","3 × 8 per leg · rest 90 s","Step back, not forward. Much easier on the knee. Front shin stays close to vertical. Single leg strength carries straight over to running and sport.",{kg:1}),
+  I("Dumbbell reverse lunge","3 × 6 to 8 per leg, heavy · rest 90 s","Step back, not forward. Much easier on the knee. Front shin stays close to vertical. Single leg strength carries straight over to running and sport.",{kg:1}),
   I("Dumbbell lateral lunge","3 × 6 per side","Step wide to the side, sit back into that hip, other leg straight. Athletes move side to side; this trains it and opens the groin.",{kg:1}),
   I("Leg curl, slow lowering","3 × 8 to 10, 4 s down","Lift normally, lower in 4 seconds. Slow lowering builds hamstring tendons that protect the knee and resist sprint strains.",{kg:1}),
   I("Standing calf raise, slow","3 × 12, 3 s up and 3 s down","Pause 1 s in the stretch. Heavy slow loading builds the Achilles tendon.",{kg:1}),
@@ -417,7 +420,7 @@ const DAYS=[
   I("Overcoming pull","5 × 3 to 5 s, all out","Barbell on the safety pins just above the knees (or stand on a towel and pull both ends). Hips back, flat back, chest up, then pull as if lifting the floor, zero to maximum fast, breathe out. Loads every tendon from hands to heels. Never hold your breath.")]),
  S("Main strength",35,[
   I("Romanian deadlift","@main · rest 2 min","Flat back, bar slides down the legs, push the hips back, stop just below the knees. 3 seconds down.",{kg:1,n5:"Deadlift from the floor",c5:"Brace, push the floor away, bar close to the legs, stand tall without leaning back. Reset each rep. Rest 2 to 3 min."}),
-  I("Barbell hip thrust","@acc · rest 90 s","Upper back on a bench, chin tucked, pause 1 s at the top.",{kg:1}),
+  I("Single leg hip thrust","3 × 8 per leg · rest 60 s","Upper back on a bench, one foot on the floor, other leg up. Drive through the heel, pause 1 s at the top, hips level. Strong glutes for jumping and sprinting without the size a heavy barbell hip thrust adds. Hold a dumbbell on the hip when 8 feels easy.",{kg:1}),
   I("Skater hops","3 × 6 per side","Jump sideways from one leg to the other, land soft and hold 1 s. Builds side to side power and knee control. Only if knee pain is 0 to 2.",{from:5}),
   I("Box pistol to a bench","3 × 5 per leg, 3 s down","Stand on one leg in front of a bench, other leg reaching forward, sit down slowly on one leg, stand back up. Hold the rack lightly if needed. Use a lower box as it gets easy. The calisthenics squat, and a great knee strengthener. Pain 2 out of 10 maximum.",{until:8}),
   I("Assisted pistol squat","3 × 5 per leg","Hold the rack or a strap, go all the way down on one leg, heel down, stand up. Free pistols come in the next block. Pain 2 out of 10 maximum.",{from:9}),
@@ -446,7 +449,7 @@ const DAYS=[
   I("Wall sit","2 × 45 s","Thighs above parallel."),
   I("Dead hang","2 × 30 s","Active shoulders."),
   I("Suitcase hold, heavy dumbbell","2 × 30 s per side","One hand, stand tall, do not lean. Grip and core.",{kg:1})]),
- S("Parkour practice",12,[
+ S("Parkour practice (optional)",12,[
   I("Stick landings from a step","3 × 5","Step off a 20 to 30 cm step, land on the balls of both feet, sink softly to a quarter squat, knees over toes, arms forward, silent. Quiet landings are the most important parkour skill and they protect your knees.",{until:4}),
   I("Precision jumps to a line","4 × 3","Feet together, swing the arms, jump to a mark 1 to 1.5 m away and stick the landing on the balls of the feet without a wobble. Add distance slowly. Only if knee pain is 0 to 2.",{from:5,until:8}),
   I("Precision jumps onto a low wall","4 × 3","Jump from the ground onto a stable 30 to 40 cm wall or bench and stick it, then between two marks. Only if knee pain is 0 to 2.",{from:9}),
@@ -518,7 +521,7 @@ const START_DEFAULT="2026-10-26", START_KG=80, GOAL_KG=74;
 const LS="keeranur-strength-log-v1";
 const blank=()=>({v:1,start:START_DEFAULT,checks:{},kg:{},meals:{},log:{},tests:{}});
 const TESTS=[["wall","Wall sit","s"],["pushhold","Push up bottom hold","s"],["hang","Dead hang","s"],["calf","Calf hold, weaker leg","s"],["pushups","Max push ups","reps"],["pullups","Max pull ups (or flexed arm hang s)","reps"],
- ["hs","Wall handstand or pike hold","s"],["lsit","Best L sit stage hold","s"],["pistol","Box pistol, lowest box","cm"],["broad","Standing broad jump","cm"],
+ ["hs","Wall handstand or pike hold","s"],["lsit","Best L sit stage hold","s"],["pistol","Box pistol, lowest box","cm"],["broad","Standing broad jump","cm"],["vert","Vertical jump (jump and reach minus standing reach)","cm"],
  ["toe","Toe touch, legs straight (+ past toes, minus short)","cm"],["ktw","Knee to wall, weaker ankle","cm"],["squat","Deep squat hold, heels down","s"],["bridge","Bridge or table top hold","s"]];
 const TEST_WEEKS=[1,4,8,12];
 let state=blank();
@@ -840,7 +843,24 @@ function renderPlan(){
  <div class="card plan"><h3>Your starting point</h3>${profileHtml()}</div>
  <div class="card plan"><h3>Realistic goal</h3>
   <p>In 12 weeks: about 73 to 75 kg, a clearly smaller waist, upper abs showing, visibly stronger lifts, and LDL heading under 115.</p>
-  <p>Your goal photos are around 9 to 11% body fat. At your height that look usually lands at about 70 to 72 kg with the muscle you will build. From around 19% that takes roughly 24 to 28 weeks in total, so after week 12 you run a second 12 week block with the same plan. Losing faster than 0.7 kg a week would cost muscle, strength and hormone balance, which is exactly what makes those physiques look the way they do.</p></div>
+  <p>Your goal photos are around 9 to 11% body fat. At your height that look usually lands at about 70 to 72 kg with the muscle you will build. From around 19% that takes roughly 24 to 28 weeks in total, so after week 12 you run a second 12 week block with the same plan. Losing faster than 0.7 kg a week would cost muscle, strength and hormone balance, which is exactly what makes those physiques look the way they do.</p>
+  <p><b>Lean, not bulky.</b> You get smaller and sharper, not bigger: from 80 kg down to about 70 to 72 kg. The muscle you add goes where your goal photos have it (round shoulders, wide lats, upper chest, abs), while fat comes off everywhere. Bulk only happens with a calorie surplus plus lots of sets taken to failure. This plan is the opposite: a calorie deficit, moderate sets, and low reps on legs.</p></div>
+ <div class="card plan"><h3>How to lift</h3>
+  <p>Not 15 × 3 for everything, and not 7 to 8 × 3 for everything. Each type of exercise has its own range. The dose shown on every exercise in Train already follows this.</p>
+  <div class="tbl"><table>
+   <tr><th>Type</th><th>Reps</th><th>Weight</th><th>Rest</th></tr>
+   <tr><td>Main lifts: bench, squat, deadlift, pulldown or pull ups</td><td>Weeks 1 to 4: 8 to 10<br>Weeks 5 to 8: 6 to 8<br>Weeks 9 to 11: 3 to 5</td><td>Heavy for those reps, 1 to 3 reps left in the tank</td><td>2 to 4 min</td></tr>
+   <tr><td>Leg strength: lunges, pistols, single leg work</td><td>5 to 8</td><td>Heavy and controlled</td><td>90 s</td></tr>
+   <tr><td>Jumps and sprints</td><td>3 to 5</td><td>Bodyweight, maximum effort</td><td>Full rest, 1 to 2 min</td></tr>
+   <tr><td>Physique work: lateral raises, face pulls, rows, incline press, crunches, arms</td><td>8 to 15</td><td>Moderate, last 2 reps hard</td><td>60 to 90 s</td></tr>
+   <tr><td>Tendon holds</td><td>20 to 45 s</td><td>About 7 out of 10 effort</td><td>60 s</td></tr>
+  </table></div>
+  <ul class="rules">
+   <li>Lower every rep in 3 seconds, then lift with intent: fast but controlled. Slow lowering builds tendons and keeps joints safe.</li>
+   <li>Never grind a heavy lift to failure. Stop when the next rep would be ugly. Strength without bulk comes from heavy, clean reps and full rest.</li>
+   <li>High reps of light weight do not make you leaner, and heavy weight does not make you bulky. Fat loss comes from the food plan; size comes from eating in a surplus.</li>
+   <li>Add weight when every set reaches the top of the rep range with clean form: 2.5 kg on upper lifts, 5 kg on lower lifts.</li>
+  </ul></div>
  <div class="card plan"><h3>Aesthetics stay first</h3>
   <p>Skills sit on top of the physique work, never in place of it. Weekly hard sets for the muscles in your goal photos, from week 5:</p>
   <div class="tbl"><table>
