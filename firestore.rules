@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Only Ray's Google account (verified email) can read or write,
+    // and only its own document.
+    function isRay() {
+      return request.auth != null
+        && request.auth.token.email == "cyrilrayan.work@gmail.com"
+        && request.auth.token.email_verified == true;
+    }
+    match /users/{uid} {
+      allow read, write: if isRay() && request.auth.uid == uid;
+    }
+  }
+}

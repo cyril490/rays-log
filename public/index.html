@@ -1,0 +1,1057 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0E1412">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ray's Log">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<title>Ray's Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: one narrow app column, sticky tab bar, day strip, stage-by-stage checklist. Gym logbook on a phone. */
+:root{
+  --bg:#EDF0EE; --surface:#FFFFFF; --sunk:#E2E8E5; --ink:#14201D; --muted:#56645F; --line:#D2DAD6;
+  --accent:#B87503; --accent-strong:#8A5600; --accent-soft:#F5E6C6; --on-accent:#1B1300;
+  --good:#2C7649; --good-soft:#DAEEE1; --warn:#A0551A; --bad:#AE3434;
+  --chart-line:#B87503; --chart-avg:#14201D;
+  --f-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1412; --surface:#161F1C; --sunk:#1E2925; --ink:#E5ECE9; --muted:#97A6A1; --line:#2A3632;
+  --accent:#EFAE34; --accent-strong:#F6C76A; --accent-soft:#3A2C10; --on-accent:#1B1300;
+  --good:#5DC489; --good-soft:#163524; --warn:#E59352; --bad:#F07474;
+  --chart-line:#EFAE34; --chart-avg:#E5ECE9; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --bg:#0E1412; --surface:#161F1C; --sunk:#1E2925; --ink:#E5ECE9; --muted:#97A6A1; --line:#2A3632;
+  --accent:#EFAE34; --accent-strong:#F6C76A; --accent-soft:#3A2C10; --on-accent:#1B1300;
+  --good:#5DC489; --good-soft:#163524; --warn:#E59352; --bad:#F07474;
+  --chart-line:#EFAE34; --chart-avg:#E5ECE9; color-scheme:dark;}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+button.sync{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:5px 10px;cursor:pointer}
+.sync.signin{color:var(--ink);border-color:var(--accent)}
+.sync.signin i{background:var(--accent)}
+.sync.pending i{background:var(--warn)}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.app{max-width:760px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-display);font-weight:700;letter-spacing:.01em;text-wrap:balance;margin:0;line-height:1.1}
+h2{font-size:2rem}
+h3{font-size:1.3rem}
+p{margin:0}
+.mono,.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* header */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-top:12px;padding-bottom:10px;display:grid;gap:10px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand h1{font-size:1.45rem;text-transform:uppercase;letter-spacing:.06em}
+.brand h1 span{color:var(--accent)}
+.sync{font-size:.75rem;color:var(--muted);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--muted);display:inline-block}
+.sync.cloud i{background:var(--good)} .sync.retry i{background:var(--warn)}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);background:var(--sunk);border-radius:var(--r);padding:3px}
+.tabs button{position:relative;border:0;background:transparent;padding:8px 2px;border-radius:8px;font-weight:600;font-size:.92rem;color:var(--muted);cursor:pointer}
+.tabs .dot{position:absolute;top:5px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--bad)}
+.notes{display:grid;gap:0}
+.nitem{padding:12px 0;border-bottom:1px solid var(--line);display:grid;gap:4px}
+.nitem:last-child{border-bottom:0}
+.nitem .ndate{font-family:var(--f-mono);font-size:.72rem;color:var(--muted)}
+.nitem .ntitle{font-weight:600}
+.nitem .nbody{font-size:.94rem;white-space:pre-wrap;max-width:65ch}
+.nitem.new .ntitle::after{content:"new";margin-left:8px;font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--bad)}
+textarea{font:inherit;color:inherit;width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);resize:vertical}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+
+/* week + day pickers */
+.picker{display:grid;gap:8px;padding-top:14px}
+.weekrow{display:flex;align-items:center;gap:8px}
+.weekrow .lbl{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.weeks{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0;padding:2px}
+.weeks::-webkit-scrollbar{display:none}
+.weeks button{flex:0 0 auto;min-width:34px;height:32px;border:1px solid var(--line);background:var(--surface);border-radius:8px;font-family:var(--f-mono);font-size:.8rem;cursor:pointer}
+.weeks button.cur{border-color:var(--accent)}
+.weeks button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.days button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 0 5px;cursor:pointer;display:grid;gap:1px;justify-items:center}
+.days b{font-size:.85rem}
+.days small{font-size:.66rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.days button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.days button[aria-pressed="true"] small{color:var(--on-accent)}
+.days button.today b::after{content:"";display:block;width:4px;height:4px;border-radius:50%;background:currentColor;margin:2px auto 0}
+.days .done{color:var(--good)}
+
+/* day header */
+.dayhead{display:grid;gap:8px;padding:18px 0 6px}
+.eyebrow{font-size:.75rem;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);font-weight:600}
+.focus{color:var(--muted)}
+.prog{display:flex;align-items:center;gap:10px}
+.bar{flex:1;height:8px;background:var(--sunk);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--good);border-radius:99px;transition:width .25s}
+.prog .num{font-size:.8rem;color:var(--muted);white-space:nowrap}
+.note{background:var(--accent-soft);border-radius:var(--r);padding:10px 12px;font-size:.92rem}
+.note b{font-weight:600}
+
+/* stages */
+.stage{margin-top:18px}
+.stagehead{display:flex;align-items:baseline;gap:10px;padding-bottom:6px;border-bottom:2px solid var(--ink)}
+.stagehead .n{font-family:var(--f-display);font-size:1.5rem;color:var(--accent);line-height:1}
+.stagehead h3{flex:1}
+.stagehead .t{font-family:var(--f-mono);font-size:.72rem;color:var(--muted);white-space:nowrap}
+.items{list-style:none;margin:0;padding:0}
+.item{display:grid;grid-template-columns:44px 1fr auto;align-items:start;gap:4px 8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.chk{width:36px;height:36px;margin:2px 0 0 2px;border-radius:8px;border:2px solid var(--line);background:var(--surface);cursor:pointer;display:grid;place-items:center;padding:0}
+.chk svg{width:20px;height:20px;stroke:var(--surface);stroke-width:3;fill:none;opacity:0}
+.chk[aria-checked="true"]{background:var(--good);border-color:var(--good)}
+.chk[aria-checked="true"] svg{opacity:1}
+.item details{min-width:0}
+.item summary{list-style:none;cursor:pointer;padding-top:3px}
+.item summary::-webkit-details-marker{display:none}
+.iname{font-weight:600;display:block}
+.idose{font-family:var(--f-mono);font-size:.78rem;color:var(--accent-strong);display:block;margin-top:1px}
+.item.on .iname{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.cue{font-size:.9rem;color:var(--muted);padding:6px 0 2px;max-width:62ch}
+.more{font-size:.72rem;color:var(--muted);margin-left:4px}
+details[open] .more{display:none}
+.kg{display:flex;align-items:center;gap:4px;padding-top:3px}
+.kg input{width:62px;padding:6px 6px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-family:var(--f-mono);font-size:.85rem;text-align:right}
+.kg span{font-size:.72rem;color:var(--muted)}
+
+/* cards & forms */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px;margin-top:16px}
+.card h3{font-size:1.2rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.field{display:grid;gap:4px;flex:1 1 120px;min-width:0}
+.field label{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.field input{padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-family:var(--f-mono);width:100%}
+.btn{border:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.scale{display:grid;grid-template-columns:repeat(11,1fr);gap:3px}
+.scale button{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:6px 0;font-family:var(--f-mono);font-size:.78rem;cursor:pointer}
+.scale button[aria-pressed="true"]{color:#fff;border-color:transparent}
+.scale button[aria-pressed="true"].g{background:var(--good)}
+.scale button[aria-pressed="true"].w{background:var(--warn)}
+.scale button[aria-pressed="true"].b{background:var(--bad)}
+.hint{font-size:.85rem;color:var(--muted)}
+.ok{color:var(--good);font-weight:600;font-size:.9rem}
+
+/* meals */
+.targets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:6px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:2px;min-width:0}
+.tile small{font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.tile b{font-family:var(--f-mono);font-size:1.05rem;font-variant-numeric:tabular-nums}
+.tile em{font-style:normal;font-size:.75rem;color:var(--muted)}
+.meal .time{font-family:var(--f-mono);font-size:.75rem;color:var(--muted)}
+.meal .mtitle{font-weight:600}
+.meal .mtext{font-size:.92rem;color:var(--muted);margin-top:2px}
+.meal .mtext b{color:var(--ink);font-weight:600}
+.macro{font-family:var(--f-mono);font-size:.75rem;color:var(--accent-strong);white-space:nowrap;padding-top:4px;text-align:right}
+ul.rules{margin:0;padding-left:18px;display:grid;gap:6px;font-size:.94rem}
+ul.rules li::marker{color:var(--accent)}
+
+/* tables */
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+td.num,th.num{text-align:right}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:.75rem;font-weight:600;background:var(--sunk)}
+.pill.g{background:var(--good-soft);color:var(--good)}
+.pill.w{background:var(--accent-soft);color:var(--accent-strong)}
+.del{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:.8rem;padding:4px 6px;border-radius:6px}
+.del.arm{color:var(--bad);font-weight:600}
+
+/* chart */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.chartbox{position:relative;height:240px}
+.chartbox svg{display:block;width:100%;height:100%}
+.chartbox .gl{stroke:var(--line);stroke-width:1}
+.chartbox text{fill:var(--muted);font-family:var(--f-mono);font-size:10px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:.78rem;padding:5px 8px;border-radius:6px;white-space:nowrap;font-family:var(--f-mono)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.78rem;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+
+.plan p+p{margin-top:8px}
+.plan p{max-width:65ch}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:.93rem}
+.kv dt{color:var(--muted)} .kv dd{margin:0;font-weight:500}
+
+@media (max-width:520px){
+  h2{font-size:1.7rem}
+  .targets,.stats{grid-template-columns:repeat(2,1fr)}
+  .days small{font-size:.58rem}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1>Ray's <span>Log</span></h1>
+      <button type="button" class="sync" id="sync"><i></i><span>Saved on this device</span></button>
+    </div>
+    <nav class="tabs" role="tablist" id="tabs">
+      <button role="tab" data-tab="train" aria-selected="true">Train</button>
+      <button role="tab" data-tab="eat" aria-selected="false">Eat</button>
+      <button role="tab" data-tab="log" aria-selected="false">Log</button>
+      <button role="tab" data-tab="notes" aria-selected="false">Notes</button>
+      <button role="tab" data-tab="plan" aria-selected="false">Plan</button>
+    </nav>
+  </header>
+
+  <div class="picker" id="picker">
+    <div class="weekrow"><span class="lbl">Week</span><div class="weeks" id="weeks"></div></div>
+    <div class="days" id="days"></div>
+  </div>
+
+  <main id="view"></main>
+</div>
+
+<script>
+/* ---------- program data ---------- */
+const PHASES=[
+ {name:"Foundation",weeks:"Weeks 1 to 4",main:"3 × 8 to 10",iso:"4 × 20 to 30 s at 7/10",acc:"3 × 10 to 12",z2:"20 min",hiit:"6 rounds: 30 s hard, 60 s easy",
+  note:"<b>Foundation.</b> Learn clean form. Stop every set with 2 to 3 reps still in the tank. Pick weights you can control on a 3 second lowering."},
+ {name:"Build",weeks:"Weeks 5 to 8",main:"4 × 6 to 8 · rest 3 min",iso:"4 × 30 to 40 s at 7/10",acc:"3 × 8 to 10",z2:"25 min",hiit:"8 rounds: 30 s hard, 60 s easy",
+  note:"<b>Build.</b> Heavier main lifts, 1 to 2 reps in the tank, 3 min rest. Pause 2 s on the chest in bench press. Back squat, deadlift, pull up negatives, broad jumps and short sprints come in now (jumps and sprints only if knee pain is 0 to 2)."},
+ {name:"Strength",weeks:"Weeks 9 to 11",main:"5 × 3 to 5 · rest 3 to 4 min",iso:"4 × 45 s at 7/10, add load",acc:"3 × 8 to 10",z2:"30 min",hiit:"10 rounds: 30 s hard, 45 s easy",
+  note:"<b>Strength.</b> 3 to 5 heavy reps, rest 3 to 4 min so your nervous system fully reloads. This builds dense strength without bulk. Keep 1 rep in the tank, never grind. Stuck on a weight? Do it as singles with 20 s rest between reps (cluster set)."},
+ {name:"Deload and test",weeks:"Week 12",main:"2 × 5 at about 60%",iso:"2 × 30 s",acc:"2 × 10",z2:"20 min",hiit:"skip, test day instead",
+  note:"<b>Deload and test.</b> Light week so tendons and joints catch up. Saturday: test max push ups, longest dead hang, flexed arm hang or pull ups, wall sit time. Retake your lipid blood test and photos this week."}
+];
+const phaseOf=w=>w<=4?0:w<=8?1:w<=11?2:3;
+const I=(n,d,c,o)=>Object.assign({n,d,c},o||{});
+const S=(name,min,items)=>({name,min,items});
+const E=items=>({name:"Evening flexibility at home",min:10,items,evening:true});
+const EVE_LOW=()=>[
+ I("Half split rocks","2 × 45 s per side","Kneel, front leg straight, heel down, hips square, fold forward with a long back. Rock gently in and out of the stretch."),
+ I("Low lunge to front split slide","2 × 45 s per side","From a low lunge, slide the front heel forward a little at a time, hands on books or blocks. Strong stretch, never pain. Front split range helps every parkour stride and kick."),
+ I("Pancake reach","2 × 60 s","Sit with legs wide, tilt the pelvis forward and walk the hands out. The flexibility behind L sits and press handstands."),
+ I("Deep squat hold","2 min total","Heels down, chest up, elbows push the knees out. Hold a door frame if needed.")];
+const EVE_UP=()=>[
+ I("Wrist stretches","30 s palms down, 30 s backs of hands","On the floor, fingers pointing back towards the knees, lean gently."),
+ I("Puppy pose","2 × 45 s","Kneel, walk the hands far forward, sink the chest towards the floor, hips over knees. Opens the shoulders for handstands."),
+ I("Table top bridge hold","3 × 20 s","Sit, hands behind you, lift the hips until the body is flat like a table, chest up. First step to a full bridge.",{until:4}),
+ I("Floor bridge","3 × 10 to 20 s","Lie on your back, hands by the ears, push up into a bridge, arms as straight as you can, push the chest towards the wall behind you. A healthy back bend for calisthenics and parkour.",{from:5}),
+ I("Lying spinal twist","45 s per side","Knees to one side, look the other way, breathe."),
+ I("Child's pose breathing","1 min","Slow breaths into the back.")];
+
+const DAYS=[
+{key:"mon",short:"Mon",long:"Monday",title:"Upper A · Push strength and skills",focus:"Handstand and L sit skill path, bench press, rows and shoulder blade control.",stages:[
+ S("Warm up",5,[
+  I("Cycle or brisk incline walk","5 min, easy pace","Get warm and lightly sweaty, not tired. You should be able to talk."),
+  I("Arm circles","10 forward, 10 back","Start small, finish big. Neck relaxed.")]),
+ S("Mobility and prehab",8,[
+  I("Cat camel","8 slow reps","On all fours, round then arch the back, one segment at a time."),
+  I("Open book rotation","8 per side","Lie on your side, knees stacked at 90°. Rotate the top arm open and follow it with your eyes."),
+  I("Scapular push up (push up plus)","2 × 10","Arms straight on all fours. Let the chest sink between the shoulder blades, then push the floor away and round the upper back. Trains serratus, the muscle that keeps the shoulder blade flat on the ribs."),
+  I("Wall slides","2 × 8","Forearms on the wall, slide up while keeping ribs down and shoulder blades wrapping forward."),
+  I("Cable pull apart, light","2 × 15","Cable at chest height or a band. Squeeze shoulder blades back and down, no shrugging.")]),
+ S("Tendon primer",7,[
+  I("High plank, pushing the floor away","@iso","Whole body tight, shoulder blades spread. Effort about 7 out of 10."),
+  I("Push up bottom hold","@iso","Chest a fist above the floor, elbows tucked, body straight, glutes squeezed. Push the floor away hard the whole time. The stretched bottom position builds the most strength. Knees down if hips sag."),
+  I("Overcoming push","5 × 3 to 5 s, all out","Set a barbell on the rack safety pins at mid chest height (or push a fixed rack upright). Go from zero to maximum as fast as you can, breathe out as you push, hold 3 to 5 s, relax. Teaches your brain to fire every fibre at once. Never hold your breath.")]),
+ S("Skill practice",10,[
+  I("Wrist prep","1 min","Hands on the floor: circles, then rock forward and back with palms down, then with the backs of the hands down, 10 each. Handstands and L sits load the wrists, so never skip this."),
+  I("Pike hold, feet on a bench","3 × 15 to 20 s","Feet on a bench, hands on the floor, hips stacked over the shoulders, arms straight. Push the floor away so you get taller. The first step towards a handstand.",{until:4}),
+  I("Chest to wall handstand walk up","3 × 10 to 20 s","Back to the wall, hands on the floor, walk the feet up the wall and the hands in until you are close to vertical, belly facing the wall. Push tall, ribs in, glutes tight. Walk down slowly. Only as high as you control.",{from:5,until:8}),
+  I("Chest to wall handstand","3 × 30 s, then 2 × 6 shoulder taps","Hands 10 to 20 cm from the wall, body straight, push tall. Shoulder taps: shift the weight and lift one hand briefly. Builds the balance and shoulder strength for a freestanding handstand.",{from:9}),
+  I("Support hold, feet on the floor","3 × 15 s","Two dumbbells or parallel handles, arms locked, push down so the shoulders drop away from the ears and your weight comes off your feet. The first L sit step.",{until:4}),
+  I("Tuck L sit","4 × 8 to 12 s","Same setup, lift both feet and pull the knees up to the chest. Push down hard, long neck.",{from:5,until:8}),
+  I("One leg L sit","4 × 8 to 10 s per leg","From the tuck, straighten one leg in front. Switch legs each set. The full L sit comes in the next block.",{from:9})]),
+ S("Main strength",35,[
+  I("Barbell bench press","@main · rest 2 to 3 min","Feet planted, shoulder blades pinched back and down, bar to lower chest, elbows about 45°. Squeeze the bar white knuckle hard and brace like you are about to take a punch: full body tension makes you stronger instantly. 3 seconds down, short pause, press up.",{kg:1,c5:"Same setup: squeeze the bar white knuckle hard, brace, shoulder blades pinched. 3 seconds down, then a full 2 second pause on the chest, no bounce, press up. Pause reps kill momentum so your muscles do all the work."}),
+  I("Seated cable row","@acc · rest 90 s","Chest tall, pull to the belly button, hold 2 s with blades squeezed. Do not lean back.",{kg:1}),
+  I("Half kneeling one arm dumbbell press","3 × 8 per side · rest 60 s","One knee down, glute of that leg squeezed, palm facing in. Press up without leaning away. Shoulder strength plus core control, the way athletes press.",{kg:1}),
+  I("Slow push ups","2 × (max minus 2 reps)","3 seconds down. Hands under shoulders, body in one straight line."),
+  I("Dumbbell lateral raise","4 × 12 to 15 · rest 60 s","Light, slow, lead with the elbows, stop at shoulder height, pinkies slightly up. Round, capped side shoulders are the number one feature in every physique you sent, so they get trained twice a week.",{kg:1}),
+  I("Face pull with rope","3 × 15 · rest 60 s","Pull to your forehead, elbows high, finish with thumbs pointing back. One of the best shoulder health exercises.",{kg:1})]),
+ S("Flexibility",6,[
+  I("Light dumbbell pullover","2 × 10, 3 s in the stretch","Lie across a bench, lower a light dumbbell behind the head until lats and chest stretch. Ribs stay down."),
+  I("Thread the needle","6 per side","On all fours, reach one arm under the body and rotate, then open it up to the ceiling.")]),
+ S("Warm down",9,[
+  I("Zone 2 incline walk","5 min","Brisk, breathing only through the nose. If you need to open your mouth, slow down. Nasal breathing keeps you in Zone 2 and trains calm, efficient breathing. Helps LDL and fat loss."),
+  I("Doorway pec minor stretch","2 × 30 s per side","Forearm on the door frame at shoulder height, step through gently. Releases the tight chest that pulls your shoulder blade forward."),
+  I("Child's pose with side reach","45 s per side","Walk the hands to one side to stretch the lats."),
+  I("Relaxed dead hang","2 × 20 to 30 s","Let the spine decompress. Feet can touch the floor if needed.")]),
+ E(EVE_LOW())
+]},
+{key:"tue",short:"Tue",long:"Tuesday",title:"Lower A · Athletic legs, squat",focus:"Athlete legs, not bodybuilder legs: one heavy squat for strength, then single leg, side to side and springy tendon work. Knee friendly.",stages:[
+ S("Warm up",5,[
+  I("Backward walking on treadmill","3 min, slow, slight incline","Hold the rails lightly. Works the quads with very little knee stress. Great for your knee."),
+  I("Easy cycle","2 min","Spin light.")]),
+ S("Mobility and prehab",8,[
+  I("Knee to wall ankle mobility","10 per side","Front foot a hand away from the wall. Drive the knee over the toes to touch the wall, heel stays down."),
+  I("90/90 hip switches","8 per side","Sit with both knees at 90°, rotate knees side to side, chest tall."),
+  I("Glute bridge","2 × 12","Squeeze glutes hard for 2 s at the top."),
+  I("Tibialis raises, back on wall","2 × 15","Heels a foot away from the wall, pull the toes up hard. Protects the front of the knee."),
+  I("ATG split squat, front foot raised","2 × 6 per leg","Long lunge stance, front foot on a step or plate, sink slowly until the front knee travels past the toes and the back hip stretches. Hold the rack. Builds knee strength in deep angles. Lower the step as it gets easy. Pain must stay 3/10 or lower.")]),
+ S("Tendon primer",7,[
+  I("Wall sit, thighs above parallel","@iso","Back flat on the wall, knees about 60° bent, not deep. Effort 7 out of 10. Isometrics like this calm tendon pain and prime the knee."),
+  I("Leg extension hold at mid range","@iso","Moderate weight, hold with the knee bent about 60°. Pain must stay at 3 out of 10 or lower.",{kg:1})]),
+ S("Main strength",35,[
+  I("Goblet squat to a bench","@main · rest 2 min","Hold a dumbbell at the chest, sit back to touch a bench, stand up. 3 seconds down, knees track over the toes.",{kg:1,n5:"Barbell back squat to parallel",c5:"Brace before each rep, 3 seconds down to parallel, knees track over the toes, drive up. Rest 2 to 3 min."}),
+  I("Pogo hops, small and quick","3 × 20 contacts","Stay on the balls of the feet, knees almost straight, bounce off the floor like a spring. Builds Achilles stiffness and foot speed. Only if knee pain is 0 to 2.",{from:5}),
+  I("Dumbbell reverse lunge","3 × 8 per leg · rest 90 s","Step back, not forward. Much easier on the knee. Front shin stays close to vertical. Single leg strength carries straight over to running and sport.",{kg:1}),
+  I("Dumbbell lateral lunge","3 × 6 per side","Step wide to the side, sit back into that hip, other leg straight. Athletes move side to side; this trains it and opens the groin.",{kg:1}),
+  I("Leg curl, slow lowering","3 × 8 to 10, 4 s down","Lift normally, lower in 4 seconds. Slow lowering builds hamstring tendons that protect the knee and resist sprint strains.",{kg:1}),
+  I("Standing calf raise, slow","3 × 12, 3 s up and 3 s down","Pause 1 s in the stretch. Heavy slow loading builds the Achilles tendon.",{kg:1}),
+  I("Dead bug","3 × 8 per side","Lower back stays pressed to the floor the whole time.")]),
+ S("Flexibility",6,[
+  I("Half kneeling hip flexor stretch","45 s per side","Squeeze the glute of the back leg, tuck the pelvis under. Tight hip flexors pull on the knee."),
+  I("Supported cossack squat","2 × 6 per side","Hold the rack, shift side to side. Only as deep as is comfortable.")]),
+ S("Warm down",12,[
+  I("Zone 2 walk, flat","8 min","Brisk, conversational pace."),
+  I("Gentle couch stretch","45 s per side","Knee on a pad against a bench or wall, back foot up. Stretches the quad that pulls on the top of the knee. Ease in."),
+  I("Lying hamstring stretch","45 s per side","Towel around the foot, leg straight up."),
+  I("Legs up the wall","2 min","Slow breathing. Switches the body to recovery mode.")]),
+ E(EVE_UP())
+]},
+{key:"wed",short:"Wed",long:"Wednesday",title:"Recovery · Agility, core, Zone 2",focus:"Lighter day. Agility, balance and crawling, then heart health, LDL clearance, core and rotator cuff.",stages:[
+ S("Warm up",5,[
+  I("Easy cycle or elliptical","5 min","Easy pace.")]),
+ S("Mobility and prehab",8,[
+  I("World's greatest stretch","5 per side","Lunge, elbow to instep, rotate the arm up to the ceiling."),
+  I("Hip circles (CARs)","5 each direction per side","Hold the rack, draw the biggest slow circle you can with the knee. Body still."),
+  I("Shoulder circles (CARs)","5 each direction per side","Slow full circle with a straight arm, body still."),
+  I("Thoracic extension over bench","10","Kneel, elbows on a bench, sink the chest towards the floor."),
+  I("Scapular push up","2 × 10","Same as Monday.")]),
+ S("Tendon primer",7,[
+  I("Active dead hang","@iso","Shoulders pulled slightly down away from the ears. Grip and shoulder tendon builder."),
+  I("Heavy single leg calf hold on a step","@iso per side","One foot on a step edge, rise up, lower halfway and hold. Hold the rack for balance. It has to be heavy: light calf raises barely change the Achilles tendon. When 30 s feels easy, hold a dumbbell.",{kg:1}),
+  I("Side plank, knees or feet","2 × 20 to 30 s per side","Hips high, body straight.")]),
+ S("Agility and movement",12,[
+  I("Bear crawl, forward and back","3 × 10 m each way","Knees 3 cm off the floor, back flat, opposite hand and foot move together. Shoulders, wrists, core and coordination in one move. A parkour staple."),
+  I("Crab walk","2 × 10 m","Hips up, hands and feet move together."),
+  I("Balance walk on a line","3 lengths forward, 3 backward","Heel to toe along a painted line, a bench edge or a low curb, eyes ahead. Later move to a rail or narrow wall. Balance and precision are the base of parkour."),
+  I("Quick feet on a line","3 × 15 s","Tape or chalk line on the floor. Hop both feet over and back as fast as you can, then side to side. Light and fast on the balls of the feet."),
+  I("Lateral shuffle","4 × 5 m and back","Hips low, feet never cross, push off the outside foot.",{until:4}),
+  I("5 10 5 shuttle","4 reps, full rest","Three cones 5 m apart. Sprint 5 m right, touch, 10 m left, touch, 5 m back through the middle. Plant low and push off the outside foot. Only if knee pain is 0 to 2.",{from:5})]),
+ S("Zone 2 and core",35,[
+  I("Zone 2 incline walk or easy jog","@z2","Treadmill 6 to 10% incline at 5 to 5.5 km/h. Heart rate roughly 120 to 140. You can talk in full sentences. Breathe only through your nose; when that gets easy at this pace, you can walk faster or jog. This builds your aerobic engine (stamina) and is the most effective workout for LDL and fat loss that does not hurt recovery. It gets longer each phase."),
+  I("Pallof press (cable)","3 × 10 per side","Stand side on to the cable, press out, hold 2 s, resist the twist.",{kg:1}),
+  I("Farmer carry, heavy","4 × 30 to 40 m","Tall posture, shoulders down, slow steps. Grip, traps and tendon strength through the whole body.",{kg:1}),
+  I("Cable external rotation","2 × 12 per side","Rolled towel between elbow and ribs, rotate out slowly. Rotator cuff health.",{kg:1}),
+  I("Prone Y raise on incline bench","2 × 10","Very light or no weight, thumbs up, lift arms in a Y. Lower traps hold the shoulder blade in place."),
+  I("Light lateral raise","3 × 15 to 20","Light dumbbells or cable, slow, 2 reps short of failure. Side shoulders recover fast, so a third light session on the easy day pushes them to about 11 sets a week, the amount that actually grows them.",{kg:1})]),
+ S("Flexibility",6,[
+  I("Supported deep squat hold","3 × 30 s","Hold the rack, sit deep, heels down, chest up."),
+  I("Seated straddle reach","2 × 30 s","Legs wide, hinge from the hips, not the back."),
+  I("Seated forward fold","2 × 30 s","Soft knees are fine.")]),
+ S("Warm down",8,[
+  I("Figure 4 stretch","45 s per side","Lying down, ankle over the opposite knee, pull the leg in."),
+  I("Bench lat stretch","2 × 30 s","Kneel, elbows on a bench, sit the hips back."),
+  I("Cobra","2 × 20 s","Hips down, gentle back bend."),
+  I("Box breathing, lying down","2 min","In 4, hold 4, out 4, hold 4.")]),
+ E(EVE_LOW())
+]},
+{key:"thu",short:"Thu",long:"Thursday",title:"Upper B · Pull strength and skills",focus:"Pull up skill path, hollow body, lats, upper back, wide shoulders.",stages:[
+ S("Warm up",5,[
+  I("Cycle or brisk incline walk","5 min, easy pace","Get warm, not tired.")]),
+ S("Mobility and prehab",8,[
+  I("Cat camel","8 slow reps","Segment by segment."),
+  I("Stick pass throughs","2 × 10","Wide grip on a PVC pipe or broomstick, move it over the head and back slowly. Widen the grip if the shoulders pinch."),
+  I("Scapular push up","2 × 10","Push the floor away at the top."),
+  I("Prone Y and T on incline bench","2 × 8 each","Very light, slow, hold 1 s at the top."),
+  I("Scapular pull ups","2 × 8","Hang, then pull the shoulder blades down without bending the arms. Hold 1 s.")]),
+ S("Tendon primer",7,[
+  I("Active dead hang","@iso","Shoulders down, ribs in."),
+  I("Flexed arm hang, chin over bar","3 × 10 to 20 s","Step or jump to the top, hold, then lower slowly. The first step to strict pull ups.")]),
+ S("Skill practice",10,[
+  I("Foot assisted pull ups","3 × 5","Low bar or a bench under you. Use the legs only as much as you need, chin over the bar, lower in 3 s.",{until:4}),
+  I("Pull up negatives","3 × 3, 5 s down","Jump to the top, lower yourself in 5 slow seconds.",{from:5,until:8}),
+  I("Strict pull ups","5 × 1 to 3, then 1 negative","Dead hang start, chest to the bar, no kipping. Add one 5 s negative after each set. Strict pull ups unlock every calisthenics skill, from muscle ups to levers.",{from:9}),
+  I("Tuck hollow hold","3 × 20 s","Knees tucked, arms by the ears, lower back glued to the floor. The body shape behind handstands, levers and kips.",{until:4}),
+  I("Hollow body hold","3 × 20 to 30 s","Arms and legs straight, lower back glued to the floor, small banana shape. Bend the knees if the back lifts.",{from:5}),
+  I("Arch hold","3 × 20 s","Face down, lift arms, chest and legs, glutes squeezed. Balances the hollow and builds the back line for bridges and levers.")]),
+ S("Main strength",35,[
+  I("Lat pulldown","@main · rest 2 min","Pull the bar to the upper chest, chest up, elbows down to the ribs. 3 seconds on the way up.",{kg:1}),
+  I("Incline dumbbell press, 30°","@acc · rest 90 s","Shoulder blades back, elbows about 45°.",{kg:1}),
+  I("One arm dumbbell row","3 × 10 per side","Hand and knee on a bench, pull to the hip, no twisting.",{kg:1}),
+  I("Cable lateral raise","4 × 12 to 15","Light, lead with the elbow, stop at shoulder height. Wide shoulders are the core of the lean aesthetic.",{kg:1}),
+  I("Reverse cable fly or face pull","3 × 15","Squeeze the rear shoulders, no shrugging.",{kg:1}),
+  I("Kneeling cable crunch","3 × 10 to 12","Kneel facing the cable, rope behind the head, curl the ribs down towards the hips. Hips stay still. Loaded ab work gives the thick, deep ab blocks you see in your goal photos, so they show clearly once body fat drops.",{kg:1}),
+  I("Hammer curl + overhead cable triceps extension","2 × 10 to 12 each, back to back","Controlled, full range.",{kg:1}),
+  I("Neck curl and neck extension","2 × 15 each, very light","Lie on a bench, head off the end, a folded towel and a light plate (2.5 to 5 kg) on the forehead, then on the back of the head. Slow, small range, no jerking. A stronger neck looks athletic and protects you in sport. Start with no plate in week 1.",{kg:1})]),
+ S("Flexibility",6,[
+  I("Bench lat stretch","2 × 30 s","Kneel, elbows on a bench, sit the hips back."),
+  I("Gentle sleeper stretch","30 s per side","Lie on your side, push the forearm down gently. Mild stretch only, never force.")]),
+ S("Warm down",9,[
+  I("Zone 2 incline walk","5 min","Brisk, nose breathing."),
+  I("Doorway pec minor stretch","2 × 30 s per side","Step through gently."),
+  I("Upper trap and neck side stretch","30 s per side","Hand under the thigh, tilt the ear to the opposite shoulder."),
+  I("Child's pose","60 s","Breathe into the back.")]),
+ E(EVE_UP())
+]},
+{key:"fri",short:"Fri",long:"Friday",title:"Lower B · Athletic legs, hinge",focus:"Deadlift strength, hip power, single leg control and the quad tendon above the kneecap.",stages:[
+ S("Warm up",5,[
+  I("Backward walking on treadmill","3 min, slow, slight incline","Hold the rails lightly."),
+  I("Easy cycle","2 min","Spin light.")]),
+ S("Mobility and prehab",8,[
+  I("Hip hinge drill with stick","2 × 8","Stick touches the head, upper back and tailbone. Push the hips back without losing contact."),
+  I("Glute bridge march","2 × 10 per side","Hips stay level as you lift each foot."),
+  I("Knee to wall ankle mobility","8 per side","Heel stays down."),
+  I("Adductor rock back","8 per side","On all fours, one leg straight out to the side, rock the hips back."),
+  I("Deep squat to hamstring stretch","8 slow reps","Sit in a deep squat holding your toes (or shins), then raise the hips and straighten the legs as far as you can while still holding on. Hips and hamstrings open together.")]),
+ S("Tendon primer",7,[
+  I("Single leg glute bridge hold","@iso per side","Hips level, squeeze the glute."),
+  I("Split squat hold at the bottom","3 × 20 to 30 s per side","Back knee 5 cm off the floor, front knee over the middle of the foot."),
+  I("Short Copenhagen plank","2 × 15 to 20 s per side","Side plank with the top knee resting on a bench. Strengthens the groin tendons."),
+  I("Overcoming pull","5 × 3 to 5 s, all out","Barbell on the safety pins just above the knees (or stand on a towel and pull both ends). Hips back, flat back, chest up, then pull as if lifting the floor, zero to maximum fast, breathe out. Loads every tendon from hands to heels. Never hold your breath.")]),
+ S("Main strength",35,[
+  I("Romanian deadlift","@main · rest 2 min","Flat back, bar slides down the legs, push the hips back, stop just below the knees. 3 seconds down.",{kg:1,n5:"Deadlift from the floor",c5:"Brace, push the floor away, bar close to the legs, stand tall without leaning back. Reset each rep. Rest 2 to 3 min."}),
+  I("Barbell hip thrust","@acc · rest 90 s","Upper back on a bench, chin tucked, pause 1 s at the top.",{kg:1}),
+  I("Skater hops","3 × 6 per side","Jump sideways from one leg to the other, land soft and hold 1 s. Builds side to side power and knee control. Only if knee pain is 0 to 2.",{from:5}),
+  I("Box pistol to a bench","3 × 5 per leg, 3 s down","Stand on one leg in front of a bench, other leg reaching forward, sit down slowly on one leg, stand back up. Hold the rack lightly if needed. Use a lower box as it gets easy. The calisthenics squat, and a great knee strengthener. Pain 2 out of 10 maximum.",{until:8}),
+  I("Assisted pistol squat","3 × 5 per leg","Hold the rack or a strap, go all the way down on one leg, heel down, stand up. Free pistols come in the next block. Pain 2 out of 10 maximum.",{from:9}),
+  I("Leg extension, heavy and slow","3 × 10 to 12, 3 s up and 3 s down","This is tendon rehab, not bodybuilding: the slow load builds the quad tendon right above the kneecap, where your knee was sore. Moderate weight, pain 3 out of 10 maximum.",{kg:1}),
+  I("Seated calf raise","3 × 15","Pause in the stretch.",{kg:1}),
+  I("Hanging knee raise","3 × 10","No swinging. Curl the hips up, not just the knees.",{n5:"Hanging leg raise",c5:"Legs as straight as you can, raise them to hip height or higher, curl the pelvis up at the top, lower in 3 s. No swinging. Builds the lower abs and the V lines."})]),
+ S("Flexibility",6,[
+  I("Frog stretch rocks","2 × 10","Knees wide on a mat, rock the hips back and forth."),
+  I("Single leg RDL reach, bodyweight","2 × 8 per side","Slow, for balance and hamstring length.")]),
+ S("Warm down",12,[
+  I("Zone 2 walk, flat","8 min","Brisk, conversational."),
+  I("Gentle couch stretch","45 s per side","Ease in."),
+  I("Figure 4 stretch","45 s per side","Pull the leg in gently."),
+  I("Legs up the wall","2 min","Slow breathing.")]),
+ E(EVE_LOW())
+]},
+{key:"sat",short:"Sat",long:"Saturday",title:"Athletic · Parkour, speed, conditioning",focus:"Parkour basics (landings, rolls, vaults), speed, bodyweight strength and an interval finisher. Do the parkour part outdoors on grass and low walls when you can.",stages:[
+ S("Warm up",5,[
+  I("Easy cycle","5 min","Build pace gradually.")]),
+ S("Mobility and prehab",8,[
+  I("Inchworm walkout","5","Walk the hands out to a plank, walk back."),
+  I("World's greatest stretch","3 per side","Slow."),
+  I("Deep squat pry, holding the rack","30 s","Sit deep, push the knees out with the elbows."),
+  I("Scapular push up","2 × 10","Push the floor away.")]),
+ S("Tendon primer",7,[
+  I("Wall sit","2 × 45 s","Thighs above parallel."),
+  I("Dead hang","2 × 30 s","Active shoulders."),
+  I("Suitcase hold, heavy dumbbell","2 × 30 s per side","One hand, stand tall, do not lean. Grip and core.",{kg:1})]),
+ S("Parkour practice",12,[
+  I("Stick landings from a step","3 × 5","Step off a 20 to 30 cm step, land on the balls of both feet, sink softly to a quarter squat, knees over toes, arms forward, silent. Quiet landings are the most important parkour skill and they protect your knees.",{until:4}),
+  I("Precision jumps to a line","4 × 3","Feet together, swing the arms, jump to a mark 1 to 1.5 m away and stick the landing on the balls of the feet without a wobble. Add distance slowly. Only if knee pain is 0 to 2.",{from:5,until:8}),
+  I("Precision jumps onto a low wall","4 × 3","Jump from the ground onto a stable 30 to 40 cm wall or bench and stick it, then between two marks. Only if knee pain is 0 to 2.",{from:9}),
+  I("Shoulder roll from kneeling, on grass","2 × 3 per side","Grass or mats only. Kneel, reach one arm through, tuck the head to the other side, roll diagonally across the back from shoulder to opposite hip. Never roll over the spine or the head.",{until:4}),
+  I("Parkour roll from a squat","2 × 3 per side","Same diagonal path, starting from a squat. Smooth and quiet.",{from:5,until:8}),
+  I("Parkour roll from a walk","2 × 3 per side","Walk, step in, roll, come up running. Later from a small 30 cm drop onto grass.",{from:9}),
+  I("Step vault over a bench","3 × 3 each side","Hand on the bench, step one foot on it, swing through, land and keep moving. Slow and controlled.",{until:4}),
+  I("Safety vault","4 × 3 each side","Over a bench or low wall: hand and same side foot on it together, swing the other leg through, land running.",{from:5,until:8}),
+  I("Speed vault and lazy vault","4 × 3 each side","Speed vault: one hand, body flat and sideways over a waist high obstacle. Lazy vault: approach at an angle, swing both legs over. Low obstacles first.",{from:9})]),
+ S("Main strength",30,[
+  I("Wall drive switches","3 × 3 fast switches","Hands on a wall, body in one straight diagonal line. Drive one knee up, then switch legs as fast as you can, punching each foot down and back, like drumbeats. Teaches the forward lean of a fast start."),
+  I("Standing broad jump","4 × 1 jump, full reset","Swing the arms, jump as far forward as you can, land soft on both feet. Walk back and rest until fully fresh. Every jump is a max attempt, not cardio. Only if knee pain is 0 to 2.",{from:5}),
+  I("10 m sprint from half kneeling","5 reps, walk back and rest 1 to 2 min","Outside on flat ground or a long clear gym floor. Start on one knee, explode forward, stay leaning forward and rise gradually over the first 5 steps, push the ground behind you. Stop when your first step loses its snap. Only if knee pain is 0 to 2.",{from:5}),
+  I("Dumbbell swing","3 × 12","Hold one dumbbell with both hands. Snap the hips, it is not a squat. Arms are just ropes.",{kg:1}),
+  I("Inverted row, bar in rack at hip height","3 × 8 to 10","Body straight, pull the chest to the bar. Alternate sets with push ups."),
+  I("Push ups","3 × (max minus 2)","Alternate with inverted rows.",{n5:"Feet raised push ups",c5:"Feet on a bench, hands on the floor, body straight, 3 s down. The angle hits the upper chest, which gives the full, square chest in your goal photos. Alternate with inverted rows."}),
+  I("Farmer carry","4 × 30 to 40 m","Heavy, tall, slow.",{kg:1}),
+  I("Incline dumbbell curl + rope pushdown","2 × 10 to 12 each, back to back","Lean, defined arms like your goal photos. Curl on a 45° bench so the biceps work from a stretch; pushdown with elbows pinned. Arms recover from Saturday by Monday.",{kg:1}),
+  I("Bike or rower intervals","@hiit","Your stamina builder: pushes your top end fitness up each phase, with low knee stress. Hard means you cannot talk. Skip if you are wrecked.")]),
+ S("Flexibility",6,[
+  I("Supported deep squat hold","2 × 45 s","Heels down, chest up."),
+  I("Seated straddle reach","2 × 30 s","Hinge from the hips."),
+  I("Hanging lat stretch","2 × 30 s","Hold the bar with feet on the floor, sit the hips back.")]),
+ S("Warm down",9,[
+  I("Zone 2 walk","5 min","Brisk, nose breathing."),
+  I("Figure 4 or pigeon stretch","45 s per side","Gentle."),
+  I("Cobra","2 × 20 s","Hips down."),
+  I("Doorway pec stretch","30 s per side","Step through gently."),
+  I("Lying hamstring stretch","45 s per side","Towel around the foot.")]),
+ E(EVE_UP())
+]},
+{key:"sun",short:"Sun",long:"Sunday",title:"Rest · Recover and reset",focus:"No gym. Walk, stretch, check your numbers and prepare food for the week.",rest:true,stages:[
+ S("Morning walk",40,[
+  I("Outdoor walk before 9 AM","30 to 45 min, easy","Morning sunlight helps vitamin D, sleep rhythm and hormones, and keeps your steps up.")]),
+ S("Gentle mobility",10,[
+  I("Cat camel","8 slow reps","Easy."),
+  I("90/90 hip switches","8 per side","Easy."),
+  I("Child's pose","60 s","Breathe."),
+  I("Legs up the wall","2 min","Slow breathing.")]),
+ S("Weekly check in",10,[
+  I("Morning weigh in","After toilet, before food","Log it in the Log tab. Look at the weekly average, not single days."),
+  I("Waist at the navel","Tape measure, relaxed breath out","Log in the Log tab. Waist going down = fat going down."),
+  I("Progress photos","Every 2 weeks, same light and time","Front, side, back."),
+  I("Strength, skill and flexibility tests","Weeks 1, 4, 8 and 12","The full list is in the Log tab: holds, push ups, pull ups, handstand, L sit, pistol box height, broad jump, toe touch, knee to wall, deep squat and bridge. Warm up first, one good attempt each, rest well between. Split them over Saturday and Sunday if it is too much.",{weeks:[1,4,8,12]}),
+  I("Review knee and shoulder scores","Look at the week in the Log tab","Average 3 or lower: add weight next week. Higher: hold weights and repeat the week.")]),
+ S("Food prep",20,[
+  I("Soak and boil black chana","Enough for 3 days","Keep in the fridge. This is your daily 5 PM sundal."),
+  I("Buy eggs, fish, soya chunks","See the shopping list in Eat","Fresh mathi on fish days."),
+  I("Plan sleep","In bed by 10:30 PM","Morning training needs 7.5 to 8 hours. Sleep is your best hormone support.")])
+]}
+];
+
+/* meals */
+const LUNCH=["<b>150 g chicken breast</b> curry (skinless)","<b>150 g mathi meen</b> kuzhambu","<b>50 g soya chunks (meal maker)</b> curry + 1 boiled egg","<b>150 g chicken breast</b> pepper fry (1 tsp oil)","<b>150 g mathi meen</b> kuzhambu","<b>Egg kuzhambu</b>: 2 whole eggs + 2 extra whites","<b>Seer fish or mathi</b> on tava (1 tsp oil) + <b>1 extra cup rice</b> (refeed)"];
+const DINNER=["<b>50 g soya chunk</b> masala","<b>4 egg white</b> bhurji + small cup dal","<b>50 g soya chunk</b> kurma","<b>4 egg white</b> bhurji + small cup dal","<b>50 g soya chunk</b> masala","<b>Chana dal</b> + 3 egg whites","<b>50 g soya chunk</b> curry + 1 banana (refeed)"];
+function meals(di){return [
+ {t:"5:30 AM",n:"Wake up",x:"500 ml water + 1 amla (nellikai) or half a lemon in water",p:0,k:15},
+ {t:"5:50 AM",n:"Before gym",x:"1 banana. Black coffee or tea without sugar if you like.",p:1,k:110},
+ {t:"8:00 AM",n:"Breakfast",x:"<b>2 whole eggs + 3 egg whites</b> (boiled or bhurji in 1 tsp gingelly oil), 2 oats or ragi dosa (40 g flour), small cup sambar",p:32,k:560},
+ {t:"11:00 AM",n:"Mid morning",x:"1 guava (or orange or papaya bowl) + 250 ml buttermilk with 1 tbsp roasted flax (ali vidhai) powder",p:5,k:170},
+ {t:"1:30 PM",n:"Lunch",x:"1 cup cooked rice (150 g), "+LUNCH[di]+", small cup paruppu, keerai or vendakkai poriyal, 100 g curd",p:45,k:di===6?880:680},
+ {t:"5:00 PM",n:"Evening",x:"<b>Karuppu sundal</b>: 60 g dry black chana, boiled, tempered with half a tsp oil and onion. Tea with milk, no sugar.",p:14,k:270},
+ {t:"8:00 PM",n:"Dinner",x:"2 chapati (or 1 cup ragi kali), "+DINNER[di]+", vegetable poriyal (beans, cabbage or murungakkai)",p:32,k:di===6?580:480},
+ {t:"9:30 PM",n:"Before bed",x:"200 ml toned milk with a pinch of turmeric",p:6,k:100}
+];}
+
+/* ---------- state ---------- */
+const START_DEFAULT="2026-10-26", START_KG=80, GOAL_KG=74;
+const LS="keeranur-strength-log-v1";
+const blank=()=>({v:1,start:START_DEFAULT,checks:{},kg:{},meals:{},log:{},tests:{}});
+const TESTS=[["wall","Wall sit","s"],["pushhold","Push up bottom hold","s"],["hang","Dead hang","s"],["calf","Calf hold, weaker leg","s"],["pushups","Max push ups","reps"],["pullups","Max pull ups (or flexed arm hang s)","reps"],
+ ["hs","Wall handstand or pike hold","s"],["lsit","Best L sit stage hold","s"],["pistol","Box pistol, lowest box","cm"],["broad","Standing broad jump","cm"],
+ ["toe","Toe touch, legs straight (+ past toes, minus short)","cm"],["ktw","Knee to wall, weaker ankle","cm"],["squat","Deep squat hold, heels down","s"],["bridge","Bridge or table top hold","s"]];
+const TEST_WEEKS=[1,4,8,12];
+let state=blank();
+try{const raw=localStorage.getItem(LS); if(raw) state=Object.assign(blank(),JSON.parse(raw));}catch(e){}
+
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const TODAY=iso(new Date());
+const dayMs=864e5;
+const toT=s=>new Date(s+"T00:00:00").getTime();
+function curWeek(){const diff=Math.floor((toT(TODAY)-toT(state.start))/dayMs);return Math.min(12,Math.max(1,Math.floor(diff/7)+1));}
+const todayIdx=(new Date().getDay()+6)%7;
+
+const ui={tab:"train",week:curWeek(),day:todayIdx};
+try{const t=location.hash.slice(1); if(["train","eat","log","notes","plan"].includes(t)) ui.tab=t;}catch(e){}
+let COACH=[], coachState="loading";
+
+/* ---------- persistence: phone first, Firebase sync ---------- */
+// Every change is applied to the phone straight away (localStorage) and sent to
+// Firestore as a small merge of just the changed field, so edits made on the
+// phone and the laptop combine instead of overwriting each other. Firestore's
+// offline cache queues writes made without signal and sends them later.
+const FB_VER="10.12.2", FB_BASE="https://www.gstatic.com/firebasejs/"+FB_VER+"/";
+let FB=null, userRef=null, unsub=null, pendingWrites=0, renderQueued=false;
+function saveLocal(){try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}}
+function setSync(mode){const el=document.getElementById("sync");if(!el)return;el.className="sync "+mode;
+ el.querySelector("span").textContent=mode==="cloud"?"Synced":mode==="pending"?"Saved, syncing…":mode==="signin"?"Sign in to sync":"Saved on this device";
+ el.setAttribute("aria-label",mode==="signin"?"Sign in with Google to sync":"Sync status: "+el.textContent);}
+function nest(path,leaf){const o={};let c=o;for(let i=0;i<path.length-1;i++){c=c[path[i]]={};}c[path[path.length-1]]=leaf;return o;}
+const timers={};
+function patch(path,value,opts){
+ let o=state;for(let i=0;i<path.length-1;i++){if(typeof o[path[i]]!=="object"||o[path[i]]===null)o[path[i]]={};o=o[path[i]];}
+ const k=path[path.length-1];if(value===undefined)delete o[k];else o[k]=value;
+ saveLocal();
+ if(!FB||!userRef)return;
+ const send=()=>{const ref=userRef;if(!ref)return;pendingWrites++;setSync("pending");
+  FB.setDoc(ref,nest(path,value===undefined?FB.deleteField():value),{merge:true})
+   .then(()=>{pendingWrites--;if(!pendingWrites)setSync("cloud");})
+   .catch(e=>{pendingWrites--;console.warn("sync failed",e);setSync("pending");});};
+ if(opts&&opts.debounce){const key=path.join("/");clearTimeout(timers[key]);timers[key]=setTimeout(send,700);}else send();
+}
+function replaceAll(next){
+ state=Object.assign(blank(),next);saveLocal();
+ if(FB&&userRef){pendingWrites++;setSync("pending");FB.setDoc(userRef,JSON.parse(JSON.stringify(state))).then(()=>{pendingWrites--;if(!pendingWrites)setSync("cloud");}).catch(e=>{pendingWrites--;console.warn(e);});}
+}
+function scheduleRender(){
+ const a=document.activeElement;
+ if(a&&a.closest&&a.closest("#view")&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){
+  if(!renderQueued){renderQueued=true;a.addEventListener("blur",()=>{renderQueued=false;setTimeout(()=>{const y=window.scrollY;render();window.scrollTo(0,y);});},{once:true});}
+  return;}
+ const y=window.scrollY;render();window.scrollTo(0,y);
+}
+async function loadConfig(){
+ let cfg=null;
+ try{const r=await fetch("/__/firebase/init.json",{cache:"no-cache"});if(r.ok)cfg=await r.json();}catch(e){}
+ if(cfg){try{localStorage.setItem("rays-fb-config",JSON.stringify(cfg));}catch(e){}}
+ else{try{cfg=JSON.parse(localStorage.getItem("rays-fb-config")||"null");}catch(e){}}
+ // Sign in stays on the same site as the app, which iPhone home screen apps need.
+ if(cfg&&/\.(firebaseapp\.com)$/.test(location.hostname))cfg.authDomain=location.hostname;
+ return cfg;
+}
+async function initFirebase(){
+ try{
+  const cfg=await loadConfig();
+  if(!cfg){setSync("local");return;}
+  const [App,A,F]=await Promise.all([import(FB_BASE+"firebase-app.js"),import(FB_BASE+"firebase-auth.js"),import(FB_BASE+"firebase-firestore.js")]);
+  const app=App.initializeApp(cfg);
+  const auth=A.initializeAuth(app,{persistence:[A.indexedDBLocalPersistence,A.browserLocalPersistence],popupRedirectResolver:A.browserPopupRedirectResolver});
+  const db=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})});
+  FB={setDoc:F.setDoc,deleteField:F.deleteField,auth,A};
+  A.getRedirectResult(auth).catch(e=>{console.warn(e);authError(e);});
+  A.onAuthStateChanged(auth,u=>{
+   if(unsub){unsub();unsub=null;}
+   if(!u){userRef=null;setSync("signin");scheduleRender();return;}
+   userRef=F.doc(db,"users",u.uid);
+   setSync("pending");
+   unsub=F.onSnapshot(userRef,{includeMetadataChanges:true},snap=>{
+    if(!snap.exists()){
+     // First sign in on this account: upload what is on this device.
+     if(!snap.metadata.fromCache)F.setDoc(userRef,JSON.parse(JSON.stringify(state))).then(()=>setSync("cloud")).catch(e=>console.warn(e));
+     return;}
+    const next=Object.assign(blank(),snap.data());
+    const changed=JSON.stringify(next)!==JSON.stringify(state);
+    state=next;saveLocal();
+    setSync(snap.metadata.hasPendingWrites||snap.metadata.fromCache?"pending":"cloud");
+    if(changed){ui.week=Math.min(ui.week,12);scheduleRender();}
+   },e=>{console.warn(e);setSync("local");});
+   scheduleRender();
+  });
+ }catch(e){console.warn("Firebase unavailable",e);setSync("local");}
+}
+let authMsg="";
+function authError(e){authMsg=(e&&e.code==="auth/popup-closed-by-user")?"":"Sign in did not finish. Check your connection and try again.";scheduleRender();}
+function signIn(){
+ if(!FB){authMsg="Sync is not available offline. Connect to the internet and reopen the app.";render();return;}
+ const A=FB.A,p=new A.GoogleAuthProvider();
+ const standalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+ const mobile=/iPhone|iPad|Android/i.test(navigator.userAgent);
+ (standalone||mobile?A.signInWithRedirect(FB.auth,p):A.signInWithPopup(FB.auth,p)).catch(authError);
+}
+function signOutNow(){if(FB)FB.A.signOut(FB.auth);}
+async function loadCoachNotes(){
+ try{const r=await fetch("notes.json",{cache:"no-cache"});if(!r.ok)throw 0;const d=await r.json();
+  COACH=(Array.isArray(d)?d:d.notes||[]).filter(n=>n&&n.title);coachState="ready";}
+ catch(e){coachState="off";}
+ refreshNotes();
+}
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const bucket=(k,w)=>(state[k]["w"+w]=state[k]["w"+w]||{});
+const peek=(k,w)=>state[k]["w"+w]||{};
+const dose=(d,w)=>{const P=PHASES[phaseOf(w)];return d.replace("@main",P.main).replace("@iso",P.iso).replace("@acc",P.acc).replace("@z2",P.z2).replace("@hiit",P.hiit);};
+const visible=(it,w)=>!(it.from&&w<it.from)&&!(it.until&&w>it.until)&&!(it.weeks&&!it.weeks.includes(w));
+const nameOf=(it,w)=>it.n5&&w>=5?it.n5:it.n;
+const cueOf=(it,w)=>it.c5&&w>=5?it.c5:it.c;
+const TICK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function dayCount(w,di){const d=DAYS[di],ch=peek("checks",w);let t=0,n=0;
+ d.stages.forEach((s,si)=>s.items.forEach((it,ii)=>{if(!visible(it,w))return;t++;if(ch[d.key+"-"+si+"-"+ii])n++;}));return [n,t];}
+function painClass(v){return v<=3?"g":v<=5?"w":"b";}
+
+/* ---------- pickers ---------- */
+function renderPicker(){
+ const cw=curWeek();
+ $("#weeks").innerHTML=Array.from({length:12},(_,i)=>i+1).map(w=>`<button data-week="${w}" class="${w===cw?"cur":""}" aria-pressed="${w===ui.week}" aria-label="Week ${w}">${w}</button>`).join("");
+ $("#days").innerHTML=DAYS.map((d,i)=>{const [n,t]=dayCount(ui.week,i);const done=t&&n===t;
+  return `<button data-day="${i}" aria-pressed="${i===ui.day}" class="${i===todayIdx&&ui.week===cw?"today":""}"><b>${d.short}</b><small class="${done?"done":""}">${done?"done":d.rest?"rest":d.title.split(" · ")[0].replace("Upper ","Up ").replace("Lower ","Lo ").replace("Recovery","Recov").replace("Athletic","Athl")}</small></button>`;}).join("");
+ $("#picker").hidden=ui.tab==="log"||ui.tab==="plan"||ui.tab==="notes";
+ const sel=$("#weeks").querySelector('[aria-pressed="true"]'); if(sel) sel.scrollIntoView({block:"nearest",inline:"center"});
+}
+
+/* ---------- train ---------- */
+function renderTrain(){
+ const w=ui.week,di=ui.day,d=DAYS[di],P=PHASES[phaseOf(w)],ch=peek("checks",w),kg=peek("kg",w),prev=peek("kg",w-1);
+ const [n,t]=dayCount(w,di);
+ let clock=0;
+ const total=d.stages.reduce((a,s)=>a+(s.evening?0:s.min),0);
+ let h=`<section class="dayhead">
+  <div class="eyebrow">Week ${w} · ${P.name} · ${d.long}</div>
+  <h2>${d.title}</h2>
+  <p class="focus">${d.focus}</p>
+  <div class="prog"><div class="bar"><i style="width:${t?n/t*100:0}%"></i></div><span class="num">${n}/${t} done · gym about ${total} min</span></div>
+  ${d.rest?"":`<div class="note">${P.note}</div>`}
+ </section>`;
+ d.stages.forEach((s,si)=>{
+  const a=clock,b=clock+(s.evening?0:s.min);clock=b;
+  h+=`<section class="stage"><div class="stagehead"><span class="n">${s.evening?"PM":si+1}</span><h3>${s.name}</h3><span class="t">${s.evening?"before bed · "+s.min+" min":d.rest?s.min+" min":"min "+a+" to "+b}</span></div><ul class="items">`;
+  s.items.forEach((it,ii)=>{
+   if(!visible(it,w)) return;
+   const k=d.key+"-"+si+"-"+ii,on=!!ch[k];
+   h+=`<li class="item${on?" on":""}">
+    <button class="chk" role="checkbox" aria-checked="${on}" data-check="${k}" aria-label="Done: ${esc(nameOf(it,w))}">${TICK}</button>
+    <details><summary><span class="iname">${esc(nameOf(it,w))}</span><span class="idose">${esc(dose(it.d,w))}<span class="more">· how</span></span></summary><p class="cue">${esc(cueOf(it,w))}</p></details>
+    ${it.kg?`<label class="kg"><input id="kg-${w}-${k}" inputmode="decimal" data-kg="${k}" value="${esc(kg[k]||"")}" placeholder="${esc(prev[k]||"")}" aria-label="Weight used in kg"><span>kg</span></label>`:"<span></span>"}
+   </li>`;
+  });
+  h+=`</ul></section>`;
+ });
+ if(!d.rest){
+  const L=state.log[TODAY]||{};
+  h+=`<div class="card"><h3>Pain check, today</h3>
+   <p class="hint">0 = nothing, 10 = worst. 0 to 3 is fine to train. 4 to 5: drop the weight 20% and shorten the range. Above 5: skip that exercise.</p>
+   ${["knee","shoulder"].map(p=>`<div class="field"><label>${p==="knee"?"Knee":"Shoulder blade"}</label><div class="scale">${Array.from({length:11},(_,v)=>`<button data-pain="${p}" data-v="${v}" class="${painClass(v)}" aria-pressed="${L[p]===v}">${v}</button>`).join("")}</div></div>`).join("")}
+  </div>`;
+ }
+ h+=`<p class="hint" style="margin-top:14px">Weights you type are saved per week. Last week's number shows faded in the box. When every set hits the top of the rep range with good form, add 2.5 kg on upper lifts or 5 kg on lower lifts next week.</p>`;
+ return h;
+}
+
+/* ---------- eat ---------- */
+function renderEat(){
+ const w=ui.week,di=ui.day,d=DAYS[di],ms=meals(di),mk=peek("meals",w);
+ let P=0,K=0;ms.forEach((m,i)=>{if(mk[d.key+"-"+i]){P+=m.p;K+=m.k;}});
+ const kT=di===6?2550:2350;
+ let h=`<section class="dayhead"><div class="eyebrow">Week ${w} · ${d.long} · ${di===6?"Refeed day":"Training day"}</div><h2>Today's food</h2>
+  <p class="focus">Keeranur staples, food only, budget friendly. Tick each meal as you eat it.</p>
+  <div class="targets">
+   <div class="tile"><small>Protein</small><b>${P} g</b><em>aim 140 to 150</em></div>
+   <div class="tile"><small>Calories</small><b>${K}</b><em>aim about ${kT.toLocaleString("en-IN")}</em></div>
+   <div class="tile"><small>Fat</small><b>60 to 70 g</b><em>mostly gingelly, fish, flax</em></div>
+   <div class="tile"><small>Fibre</small><b>35 g+</b><em>chana, oats, ragi, veg</em></div>
+  </div>
+  <div class="prog"><div class="bar"><i style="width:${Math.min(100,P/140*100)}%"></i></div><span class="num">protein ${P}/140 g</span></div>
+ </section><ul class="items">`;
+ ms.forEach((m,i)=>{const k=d.key+"-"+i,on=!!mk[k];
+  h+=`<li class="item meal${on?" on":""}"><button class="chk" role="checkbox" aria-checked="${on}" data-meal="${k}" aria-label="Ate: ${m.n}">${TICK}</button>
+   <div style="min-width:0"><span class="time">${m.t}</span> <span class="mtitle">${m.n}</span><p class="mtext">${m.x}</p></div>
+   <span class="macro">${m.p} g P<br>${m.k} kcal</span></li>`;});
+ h+=`</ul><p class="hint" style="margin-top:8px">Numbers are close estimates. Drink 3 to 3.5 litres of water a day, more on hot days. Make every plate protein dominant: the egg, fish, chicken or soya is the main dish and rice or chapati is the side.</p>
+ <div class="card"><h3>Cholesterol (LDL) rules</h3><ul class="rules">
+  <li>Cooking oil: at most 3 tsp a day in total, gingelly (nallennai) or groundnut. Coconut oil and ghee only as a small treat on Sunday.</li>
+  <li>Maximum 2 egg yolks a day. Extra protein comes from whites, soya, fish, chana.</li>
+  <li>Mathi meen 2 to 3 times a week. Cheap, and its omega 3 fats help your lipids.</li>
+  <li>Soluble fibre every day: oats or ragi at breakfast, black chana in the evening, vendakkai, guava.</li>
+  <li>Skip fried snacks (bajji, vadai, murukku), bakery items, and mutton or chicken skin.</li>
+  <li>The Zone 2 walks after training are part of the LDL plan. Do not skip them.</li></ul></div>
+ <div class="card"><h3>Hormone rules</h3><ul class="rules">
+  <li>Sleep 7.5 to 8 hours. With 6:15 AM training, be in bed by 10:30 PM.</li>
+  <li>Never drop fat below about 55 g a day. Testosterone needs it.</li>
+  <li>Lose 0.4 to 0.7 kg a week. Faster than that costs muscle and hormones.</li>
+  <li>Zinc and magnesium from eggs, chana, pumpkin seeds, keerai. 20 minutes of morning sun daily.</li>
+  <li>Sunday is a refeed day: extra rice and fruit refill your muscles and support thyroid and leptin.</li></ul></div>
+ <div class="card"><h3>Adjusting calories</h3><ul class="rules">
+  <li>Weekly average dropping less than 0.3 kg for 2 weeks in a row: remove half a cup of rice at lunch.</li>
+  <li>Dropping more than 0.8 kg a week or feeling weak in the gym: add 1 banana and half a cup of rice.</li>
+  <li>Strength going up and waist going down: change nothing.</li></ul></div>
+ <div class="card"><h3>Weekly shopping list</h3><div class="tbl"><table>
+  <tr><th>Item</th><th class="num">Per week</th></tr>
+  <tr><td>Eggs (country or farm)</td><td class="num">about 35</td></tr>
+  <tr><td>Soya chunks (meal maker)</td><td class="num">300 to 400 g</td></tr>
+  <tr><td>Mathi meen</td><td class="num">600 g to 1 kg</td></tr>
+  <tr><td>Chicken breast, skinless</td><td class="num">300 g</td></tr>
+  <tr><td>Black chana (karuppu kondakadalai)</td><td class="num">450 g</td></tr>
+  <tr><td>Rolled oats or ragi flour</td><td class="num">300 g</td></tr>
+  <tr><td>Toned milk, curd, buttermilk</td><td class="num">about 3.5 L</td></tr>
+  <tr><td>Flax seeds (ali vidhai)</td><td class="num">100 g</td></tr>
+  <tr><td>Banana, guava, amla</td><td class="num">7 each</td></tr>
+  <tr><td>Keerai, vendakkai, murungakkai, beans, cabbage</td><td class="num">daily veg</td></tr>
+ </table></div><p class="hint">The cheapest strong protein sources here are soya chunks, eggs, black chana and mathi. Chicken breast is the most expensive, so it is only twice a week.</p></div>`;
+ return h;
+}
+
+/* ---------- log ---------- */
+function entries(){return Object.keys(state.log).sort().map(d=>Object.assign({d},state.log[d]));}
+function renderLog(){
+ const E=entries(),W=E.filter(e=>typeof e.w==="number");
+ const latest=W.length?W[W.length-1].w:null;
+ const last7=E.filter(e=>toT(e.d)>toT(TODAY)-7*dayMs);
+ const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+ const aw=avg(last7.filter(e=>typeof e.w==="number").map(e=>e.w));
+ const ak=avg(last7.filter(e=>typeof e.knee==="number").map(e=>e.knee));
+ const as=avg(last7.filter(e=>typeof e.shoulder==="number").map(e=>e.shoulder));
+ const L=state.log[TODAY]||{};
+ const fmt=(v,dp=1)=>v==null?"none yet":v.toFixed(dp);
+ let h=`<section class="dayhead"><div class="eyebrow">Week ${curWeek()} of 12 · started ${new Date(state.start+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"})}</div><h2>Progress log</h2>
+  <p class="focus">Weigh yourself each morning after the toilet, before food. Judge progress by the 7 day average and your waist, not by single days.</p></section>
+ <div class="stats">
+  <div class="tile"><small>Start</small><b>${START_KG.toFixed(1)} kg</b><em>goal about ${GOAL_KG} kg by week 12</em></div>
+  <div class="tile"><small>Latest</small><b>${latest==null?"none yet":latest.toFixed(1)+" kg"}</b><em>${latest==null?"log below":(latest-START_KG>=0?"+":"")+(latest-START_KG).toFixed(1)+" kg since start"}</em></div>
+  <div class="tile"><small>7 day average</small><b>${aw==null?"none yet":aw.toFixed(1)+" kg"}</b><em>the number that matters</em></div>
+  <div class="tile"><small>Pain, 7 days</small><b>${ak==null&&as==null?"none yet":"K "+fmt(ak)+" · S "+fmt(as)}</b><em>knee · shoulder, keep ≤ 3</em></div>
+ </div>
+ <div class="card"><div class="row" style="justify-content:space-between"><h3>Body weight</h3>
+  <div class="legend"><span><i style="background:var(--chart-line)"></i>Daily</span><span><i style="background:var(--chart-avg)"></i>7 day avg</span><span><i style="background:var(--good)"></i>Goal</span></div></div>
+  <div class="chartbox" id="chart"></div>
+  ${W.length?"":`<p class="hint">Your first weigh in will appear here next to the 80 kg starting point.</p>`}
+ </div>
+ <form class="card" id="logform"><h3>Add or update a day</h3>
+  <div class="row">
+   <div class="field"><label for="f-date">Date</label><input id="f-date" type="date" value="${TODAY}"></div>
+   <div class="field"><label for="f-w">Weight kg</label><input id="f-w" inputmode="decimal" placeholder="e.g. 79.6" value="${L.w??""}"></div>
+   <div class="field"><label for="f-waist">Waist cm</label><input id="f-waist" inputmode="decimal" placeholder="weekly" value="${L.waist??""}"></div>
+  </div><div class="row">
+   <div class="field"><label for="f-knee">Knee pain 0 to 10</label><input id="f-knee" inputmode="numeric" value="${L.knee??""}"></div>
+   <div class="field"><label for="f-sh">Shoulder pain 0 to 10</label><input id="f-sh" inputmode="numeric" value="${L.shoulder??""}"></div>
+   <div class="field"><label for="f-sleep">Sleep hours</label><input id="f-sleep" inputmode="decimal" value="${L.sleep??""}"></div>
+   <div class="field"><label for="f-steps">Steps</label><input id="f-steps" inputmode="numeric" placeholder="aim 8,000+" value="${L.steps??""}"></div>
+  </div>
+  <div class="row"><button class="btn" type="submit">Save day</button><span id="logmsg" class="ok" role="status"></span></div>
+ </form>
+ <div class="card"><h3>Hold and strength tests</h3>
+  <p class="hint">Test on the Sunday of weeks 1, 4, 8 and 12. Count only seconds with good form. Toe touch: stand on a step, legs straight, measure how far your fingers go past the toes (minus if short). Early jumps come from your nervous system; the big tendon changes show at 8 to 12 weeks.</p>
+  <div class="tbl"><table><tr><th>Test</th>${TEST_WEEKS.map(w=>`<th class="num">Wk ${w}</th>`).join("")}</tr>
+  ${TESTS.map(([k,n,u])=>`<tr><td>${n} <span class="hint">(${u})</span></td>${TEST_WEEKS.map(w=>`<td class="num"><input id="t-${k}-${w}" data-test="${k}" data-tw="${w}" inputmode="numeric" value="${esc(((state.tests||{})[k]||{})["w"+w]??"")}" aria-label="${n} week ${w}" style="width:56px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-family:var(--f-mono);text-align:right"></td>`).join("")}</tr>`).join("")}
+  </table></div></div>
+ <div class="card"><h3>History</h3>${E.length?`<div class="tbl"><table><tr><th>Date</th><th class="num">kg</th><th class="num">Waist</th><th class="num">Knee</th><th class="num">Shoulder</th><th class="num">Sleep</th><th></th></tr>
+  ${E.slice().reverse().map(e=>`<tr><td>${new Date(e.d+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"})}</td><td class="num mono">${e.w??""}</td><td class="num mono">${e.waist??""}</td><td class="num">${e.knee!=null?`<span class="pill ${e.knee<=3?"g":"w"}">${e.knee}</span>`:""}</td><td class="num">${e.shoulder!=null?`<span class="pill ${e.shoulder<=3?"g":"w"}">${e.shoulder}</span>`:""}</td><td class="num mono">${e.sleep??""}</td><td><button class="del" data-del="${e.d}">Delete</button></td></tr>`).join("")}
+ </table></div>`:`<p class="hint">Nothing logged yet. Add today's weight above, or tap a pain score on the Train tab.</p>`}</div>`;
+ return h;
+}
+function drawChart(){
+ const box=$("#chart"); if(!box) return;
+ const Wd=box.clientWidth||600,H=box.clientHeight||240,m={l:38,r:14,t:12,b:26};
+ let pts=entries().filter(e=>typeof e.w==="number").map(e=>({t:toT(e.d),d:e.d,w:e.w}));
+ if(!pts.some(p=>p.d===state.start)) pts.unshift({t:toT(state.start),d:state.start,w:START_KG,base:true});
+ pts.sort((a,b)=>a.t-b.t);
+ const t0=toT(state.start),tEnd=Math.max(t0+83*dayMs,pts[pts.length-1].t);
+ const ws=pts.map(p=>p.w).concat([GOAL_KG]);
+ let lo=Math.floor(Math.min(...ws)-1),hi=Math.ceil(Math.max(...ws)+1);
+ const step=hi-lo>8?2:1;
+ const X=t=>m.l+(t-t0)/(tEnd-t0)*(Wd-m.l-m.r),Y=v=>m.t+(hi-v)/(hi-lo)*(H-m.t-m.b);
+ const avg=pts.map(p=>{const win=pts.filter(q=>q.t<=p.t&&q.t>p.t-7*dayMs);return {t:p.t,w:win.reduce((a,q)=>a+q.w,0)/win.length};});
+ let g="";
+ for(let v=lo;v<=hi;v+=step){const y=Math.round(Y(v))+.5;g+=`<line class="gl" x1="${m.l}" x2="${Wd-m.r}" y1="${y}" y2="${y}"/><text x="${m.l-6}" y="${y+3}" text-anchor="end">${v}</text>`;}
+ for(let wk=0;wk<=12;wk+=2){const t=t0+wk*7*dayMs;if(t>tEnd)break;const x=Math.round(X(t))+.5;g+=`<line class="gl" x1="${x}" x2="${x}" y1="${m.t}" y2="${H-m.b}" stroke-dasharray="2 3"/><text x="${x}" y="${H-8}" text-anchor="middle">${wk===0?"start":"wk "+wk}</text>`;}
+ const line=pts.map((p,i)=>(i?"L":"M")+X(p.t).toFixed(1)+" "+Y(p.w).toFixed(1)).join(" ");
+ const area=line+` L${X(pts[pts.length-1].t).toFixed(1)} ${H-m.b} L${X(pts[0].t).toFixed(1)} ${H-m.b} Z`;
+ const aline=avg.map((p,i)=>(i?"L":"M")+X(p.t).toFixed(1)+" "+Y(p.w).toFixed(1)).join(" ");
+ const gy=Math.round(Y(GOAL_KG))+.5;
+ box.innerHTML=`<svg viewBox="0 0 ${Wd} ${H}" width="${Wd}" height="${H}" role="img" aria-label="Body weight over 12 weeks">
+  <defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--chart-line)" stop-opacity=".32"/><stop offset="1" stop-color="var(--chart-line)" stop-opacity="0"/></linearGradient></defs>
+  ${g}
+  <line x1="${m.l}" x2="${Wd-m.r}" y1="${gy}" y2="${gy}" stroke="var(--good)" stroke-width="1.5" stroke-dasharray="6 4"/>
+  ${pts.length>1?`<path d="${area}" fill="url(#wg)"/>`:""}
+  <path d="${line}" fill="none" stroke="var(--chart-line)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+  ${pts.length>2?`<path d="${aline}" fill="none" stroke="var(--chart-avg)" stroke-width="1.5" stroke-dasharray="4 3" opacity=".7"/>`:""}
+  ${pts.map(p=>`<circle cx="${X(p.t).toFixed(1)}" cy="${Y(p.w).toFixed(1)}" r="3" fill="var(--surface)" stroke="var(--chart-line)" stroke-width="2"/>`).join("")}
+  <g id="hov" visibility="hidden"><line id="hl" y1="${m.t}" y2="${H-m.b}" stroke="var(--muted)" stroke-width="1"/><circle id="hc" r="6" fill="var(--chart-line)" stroke="var(--surface)" stroke-width="2"/></g>
+  <rect x="${m.l}" y="${m.t}" width="${Wd-m.l-m.r}" height="${H-m.t-m.b}" fill="transparent" id="hit"/>
+ </svg><div class="tip" id="tip" hidden></div>`;
+ const hit=box.querySelector("#hit"),hov=box.querySelector("#hov"),tip=box.querySelector("#tip");
+ const show=ev=>{const r=box.getBoundingClientRect();const x=ev.clientX-r.left;
+  let best=pts[0];pts.forEach(p=>{if(Math.abs(X(p.t)-x)<Math.abs(X(best.t)-x))best=p;});
+  const px=X(best.t),py=Y(best.w);hov.setAttribute("visibility","visible");
+  box.querySelector("#hl").setAttribute("x1",px);box.querySelector("#hl").setAttribute("x2",px);
+  box.querySelector("#hc").setAttribute("cx",px);box.querySelector("#hc").setAttribute("cy",py);
+  const a=avg[pts.indexOf(best)];
+  tip.textContent=new Date(best.d+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"})+" · "+best.w.toFixed(1)+" kg"+(best.base?" (start)":pts.length>2?" · avg "+a.w.toFixed(1):"");
+  tip.hidden=false;const tw=tip.offsetWidth;tip.style.left=Math.max(0,Math.min(Wd-tw,px-tw/2))+"px";tip.style.top=Math.max(0,py-38)+"px";};
+ hit.addEventListener("pointermove",show);hit.addEventListener("pointerdown",show);
+ hit.addEventListener("pointerleave",()=>{hov.setAttribute("visibility","hidden");tip.hidden=true;});
+}
+
+/* ---------- plan ---------- */
+function renderPlan(){
+ return `<section class="dayhead plan"><div class="eyebrow">12 week plan · started ${state.start}</div><h2>How this plan works</h2>
+ <p class="focus">Strength first, lean and mobile, tendons that can take load. Every training day runs in the same order: warm up, mobility and prehab, tendon primer, main strength, flexibility, warm down.</p></section>
+ <div class="card plan"><h3>Your starting point</h3>${profileHtml()}</div>
+ <div class="card plan"><h3>Realistic goal</h3>
+  <p>In 12 weeks: about 73 to 75 kg, a clearly smaller waist, upper abs showing, visibly stronger lifts, and LDL heading under 115.</p>
+  <p>Your goal photos are around 9 to 11% body fat. At your height that look usually lands at about 70 to 72 kg with the muscle you will build. From around 19% that takes roughly 24 to 28 weeks in total, so after week 12 you run a second 12 week block with the same plan. Losing faster than 0.7 kg a week would cost muscle, strength and hormone balance, which is exactly what makes those physiques look the way they do.</p></div>
+ <div class="card plan"><h3>Aesthetics stay first</h3>
+  <p>Skills sit on top of the physique work, never in place of it. Weekly hard sets for the muscles in your goal photos, from week 5:</p>
+  <div class="tbl"><table>
+   <tr><th>Muscle</th><th class="num">Direct sets</th><th>Plus from skills</th></tr>
+   <tr><td>Side shoulders</td><td class="num">11</td><td>Handstand holds, presses</td></tr>
+   <tr><td>Lats and upper back</td><td class="num">16</td><td>Pull up path, hangs, inverted rows</td></tr>
+   <tr><td>Chest, upper chest</td><td class="num">12</td><td>Push up holds, feet raised push ups</td></tr>
+   <tr><td>Abs and obliques</td><td class="num">15</td><td>Hollow, L sit, bear crawl, carries</td></tr>
+   <tr><td>Rear shoulders</td><td class="num">6</td><td>Face pulls on Monday, rows</td></tr>
+   <tr><td>Biceps, triceps</td><td class="num">4 each</td><td>About 16 pulling and 12 pressing sets</td></tr>
+  </table></div>
+  <ul class="rules">
+   <li>Skill work stays easy on the muscles: crisp holds and reps, stop 2 reps or a few seconds short of failure. It trains your nervous system and balance, and leaves the hard muscle work to the main strength stage.</li>
+   <li>On a tired or short day, cut in this order: evening routine down to 5 min, then the Wednesday agility block, then parkour down to one drill. Never cut the main lifts, lateral raises, pull ups or pulldowns, incline press or ab work.</li>
+   <li>The extra movement burns roughly 100 to 200 kcal more a day. If your weekly average drops faster than 0.8 kg, add 1 banana and half a cup of rice so you keep your muscle.</li>
+   <li>Protein stays at 140 to 150 g every day, including rest days. Skills do not replace protein.</li>
+   <li>Once you reach about 10 to 11% body fat, the next block can move to a slow lean bulk (about 200 kcal over maintenance). Muscle ups, levers and freestanding handstands grow quickly in that phase.</li>
+  </ul></div>
+ <div class="card plan"><h3>Calisthenics and parkour path</h3>
+  <p>You train the skills now, alongside getting lean. Every kilo of fat you lose makes bodyweight skills easier, so the two goals help each other.</p>
+  <div class="tbl"><table>
+   <tr><th>Skill</th><th>Weeks 1 to 4</th><th>Weeks 5 to 8</th><th>Weeks 9 to 12</th><th>Next block</th></tr>
+   <tr><td>Pull</td><td>Foot assisted pull ups</td><td>5 s negatives</td><td>First strict pull ups</td><td>8 to 10 pull ups, then muscle up</td></tr>
+   <tr><td>Handstand</td><td>Pike hold on bench</td><td>Wall walk up</td><td>Chest to wall 30 s</td><td>Kick up, freestanding</td></tr>
+   <tr><td>L sit</td><td>Support hold</td><td>Tuck L sit</td><td>One leg L sit</td><td>Full L sit</td></tr>
+   <tr><td>Pistol</td><td>Box pistol, high</td><td>Box pistol, lower</td><td>Assisted pistol</td><td>Free pistol</td></tr>
+   <tr><td>Landing and jumps</td><td>Stick landings</td><td>Precision to a line</td><td>Precision onto a wall</td><td>Longer precisions, small drops</td></tr>
+   <tr><td>Roll</td><td>From kneeling</td><td>From a squat</td><td>From a walk</td><td>From a drop and run</td></tr>
+   <tr><td>Vaults</td><td>Step vault</td><td>Safety vault</td><td>Speed and lazy vault</td><td>Kong vault, wall run, cat hang</td></tr>
+   <tr><td>Agility</td><td>Shuffles, quick feet</td><td>5 10 5 shuttle</td><td>Shuttle and sprints</td><td>Reaction and chase games</td></tr>
+  </table></div>
+  <ul class="rules">
+   <li>Move up a level only when the current one feels controlled. Holding a level longer is fine.</li>
+   <li>Jumps, drops and sprints only on days your knee pain is 0 to 2. Your knees take the most load in parkour, so landings come first.</li>
+   <li>Flips and big stunts need a coach, a foam pit or soft mats, and a spotter. Never learn them alone on concrete. Look for a parkour or gymnastics class in Pudukkottai or Trichy for that stage.</li>
+   <li>The evening flexibility routine (10 min before bed) builds the front split, pancake, bridge and shoulder range that the advanced skills need.</li>
+  </ul></div>
+ <div class="card plan"><h3>Your goal look</h3>
+  <p>All 16 photos you sent share the same features. The plan now trains each one directly:</p>
+  <ul class="rules">
+   <li><b>Round side shoulders</b>: lateral raises on Monday and Thursday, heavy presses, face pulls.</li>
+   <li><b>V taper, wide lats</b>: lat pulldown building to pull ups, rows, inverted rows. The back photo is all lats and lower traps.</li>
+   <li><b>Full upper chest</b>: incline dumbbell press, bench press, feet raised push ups from week 5.</li>
+   <li><b>Deep, visible abs and obliques</b>: cable crunch, hanging knee then leg raises, hollow holds, carries, and body fat near 10%. Ab shape is genetic, but loaded ab work makes them thicker.</li>
+   <li><b>Lean, veiny forearms</b>: heavy carries, dead hangs, grip on every pull, plus low body fat.</li>
+   <li><b>Narrow waist</b>: no heavy side bends or weighted twists, and fat loss.</li>
+   <li><b>Athletic legs, not bulky</b>: legs in these photos are mostly hidden or slim, which matches the athletic leg plan.</li>
+  </ul>
+  <p>Most of that look is about 70% low body fat and 30% shoulders, lats and abs. The diet and the walks matter as much as the gym. Remember too that these photos use good lighting, a pump and the best angle.</p></div>
+ <div class="card plan"><h3>The week</h3><div class="tbl"><table>
+  <tr><th>Day</th><th>Session</th></tr>
+  ${DAYS.map(d=>`<tr><td>${d.long}</td><td>${d.title}</td></tr>`).join("")}
+ </table></div><p class="hint">Four hard strength days, one recovery day in the middle, one athletic day, one full rest. A beginner grows strongest with this much recovery, and tendons adapt slower than muscles.</p></div>
+ <div class="card plan"><h3>The 4 phases</h3><div class="tbl"><table>
+  <tr><th>Phase</th><th>Weeks</th><th>Main lifts</th><th>Tendon holds</th></tr>
+  ${PHASES.map(p=>`<tr><td>${p.name}</td><td>${p.weeks.replace("Weeks ","").replace("Week ","")}</td><td class="mono">${p.main}</td><td class="mono">${p.iso}</td></tr>`).join("")}
+ </table></div></div>
+ <div class="card plan"><h3>Athlete, not bodybuilder</h3>
+  <p>A push, pull, legs split with leg press, leg extensions, flys and sets to failure is built for size. This plan is built for how an athlete trains and looks: strong, lean, quick and mobile.</p>
+  <ul class="rules">
+   <li><b>Legs</b>: one heavy lift per leg day for strength, then single leg, side to side and jumping work instead of machines. Athletic legs stay lean and powerful because they are trained for force and speed, not for pump.</li>
+   <li><b>Upper body</b>: heavy compound pushes and pulls, building to strict pull ups, plus carries and one arm presses that use the whole body. A small amount of shoulder and arm work keeps the lean aesthetic.</li>
+   <li><b>Tendons</b>: holds every session, slow lowerings, then springy hops from week 5. Tendons get stiff and strong this way.</li>
+   <li><b>Mobility</b>: mobility and flexibility in every single session, not a separate day you skip.</li>
+   <li><b>Stamina</b>: Zone 2 grows from 20 to 30 minutes, intervals grow from 6 to 10 rounds, and 8 minutes of walking ends each strength day.</li>
+  </ul></div>
+ <div class="card plan"><h3>What I took from your videos</h3><div class="tbl"><table>
+  <tr><th>Video</th><th>Used in your plan</th></tr>
+  <tr><td>Tendon holds (The Rep Theory, Ryozen)</td><td>Holds of at least 20 s at 7 out of 10 effort, 4 rounds, every session. Heavy single leg calf hold on a step. Hold tests every 4 weeks. Give tendons 12 weeks before judging.</td></tr>
+  <tr><td>Isometric holds guide (The Rep Theory)</td><td>Push up bottom hold in the stretched position, overcoming push and pull (3 to 5 s all out, 5 reps), hollow hold, split squat hold. Breathe out on every push.</td></tr>
+  <tr><td>Strong without getting big (Fits With Red)</td><td>3 to 5 rep sets in weeks 9 to 11 with 3 to 4 min rest, white knuckle grip and full body brace, pause reps on bench, negatives for pull ups, cluster sets to break plateaus. Bulk comes from extra calories, and you are in a deficit, so the strength comes without size.</td></tr>
+  <tr><td>Acceleration (Jother)</td><td>Saturday speed block while fresh: wall drives, broad jumps and 10 m sprints with full rest, from week 5. Film a slow motion 10 m start now and again in week 12.</td></tr>
+  <tr><td>Apache breathing (Road To Crimson)</td><td>Nose only breathing on every Zone 2 walk, slowing down when you need your mouth. The mouthful of water trick is optional and the history claims are exaggerated, so nasal breathing alone is enough.</td></tr>
+  <tr><td>Fat loss tools (Huberman)</td><td>Calories in versus out comes first. Lift first, then Zone 2. Lots of daily movement and steps. Optional black coffee 30 to 40 min before training. Optional cold shower: stay in until you shiver, out 1 to 3 min, back in, 3 rounds, but not within a few hours after lifting because it can blunt strength and muscle gains.</td></tr>
+  <tr><td>10% body fat habits (Wanhee)</td><td>Strength first, protein dominant plates (less rice, more protein), 3 L water, sleep, track everything, 8,000 to 10,000 steps, repeat the same meals, and no guilt after a bad day: zoom out to the weekly average.</td></tr>
+  <tr><td>Lazy aesthetic body (Wanhee)</td><td>80% compound lifts, 4 to 10 reps, long rests, protein first. You train 6 days, but only 4 are hard, which fits the same idea.</td></tr>
+  <tr><td>Aesthetic muscles (Spark Life, Colin Murray)</td><td>V taper focus: pull ups, lateral raises, incline press, rows, plus light neck training and hanging knee raises. Skipped two claims: "calories in versus out is a lie" is wrong, and low carb is not required.</td></tr>
+  <tr><td>Mobility warm up (LeanBeefPatty)</td><td>90/90, ATG split squat (front foot raised for your knee), cossack squat, deep squat to hamstring stretch, thread the needle, cat camel, child's pose, shoulder circles, wall slides.</td></tr>
+ </table></div></div>
+ <div class="card plan"><h3>Why this order</h3><ul class="rules">
+  <li><b>Warm up</b> raises body temperature so joints and tendons move freely.</li>
+  <li><b>Mobility and prehab</b> wakes up serratus and lower traps for your shoulder blade, and ankles and hips for your knee.</li>
+  <li><b>Tendon primer</b>: 30 to 45 second holds at about 70% effort. Isometric holds reduce tendon pain and build tendon stiffness, and they prime the joint before heavy work.</li>
+  <li><b>Main strength</b>: heavy compound lifts with a slow 3 second lowering. Low reps build strength and dense muscle without bulk.</li>
+  <li><b>Flexibility</b> happens while you are warm, so the range you gain carries over.</li>
+  <li><b>Warm down</b>: 8 minutes of Zone 2 walking to help LDL and fat loss, then stretches that release what pulls on the shoulder blade and knee.</li></ul></div>
+ <div class="card plan"><h3>Progression and pain rules</h3><ul class="rules">
+  <li>When all sets reach the top of the rep range with clean form, add 2.5 kg (upper body) or 5 kg (lower body) next time.</li>
+  <li>Pain 0 to 3 during exercise is acceptable if it settles by the next morning.</li>
+  <li>Pain 4 to 5: cut the weight 20% and shorten the range. Above 5: skip that exercise for the day.</li>
+  <li>See a physiotherapist or doctor if there is swelling, locking, the knee giving way, or pain that keeps rising for 2 weeks.</li>
+  <li>Dips are left out on purpose: two benches pushed together are unstable, and dips load the front of the shoulder. Push ups and bench press do the job safely.</li></ul></div>
+ <div class="card plan"><h3>What changed from your old plan</h3><ul class="rules">
+  <li>The old plan threw advanced moves (planche leans, front lever, full L sit, Jefferson curls) at a beginner. Now every skill starts at a beginner step and moves up a level every 4 weeks.</li>
+  <li>Protein set to 140 to 150 g, reachable with food only on a tight budget, using soya chunks, eggs, chana and mathi instead of whey or collagen.</li>
+  <li>4 strength days plus a recovery day and an athletic day, instead of 6 hard days.</li>
+  <li>Back squat, deadlift, pull up negatives and box jumps come in at week 5, once your form and knee are ready.</li></ul></div>
+ <div class="card plan"><h3>Retest</h3><ul class="rules">
+  <li>Week 6: weight trend, waist, photos. Adjust calories if needed.</li>
+  <li>Week 12: fasting lipid panel (total cholesterol, LDL, HDL, triglycerides), photos, waist, Saturday strength tests.</li></ul></div>
+ <div class="card plan"><h3>Start date</h3><div class="row"><div class="field"><label for="f-start">Week 1 starts on</label><input id="f-start" type="date" value="${state.start}"></div></div>
+  <p class="hint">The current week is worked out from this date. Set it to the Monday you begin.</p></div>
+ ${accountHtml()}`;
+}
+function profileHtml(){
+ const p=state.profile;
+ if(!p||!Array.isArray(p.rows)||!p.rows.length)return `<p class="hint">Your personal numbers (weight, blood report) live in your private synced data, not in the app code. Import your data in the Account card below to show them here.</p>`;
+ return `<dl class="kv">${p.rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join("")}</dl>`;
+}
+function accountHtml(){
+ const signed=!!userRef;
+ return `<div class="card plan" id="account"><h3>Account and data</h3>
+  <p>${signed?"Signed in with Google. Everything you tick and log syncs between your iPhone and laptop, and works offline.":"Not signed in. Your data is saved on this device only. Sign in with Google to sync your iPhone and laptop."}</p>
+  ${authMsg?`<p class="hint" role="status">${esc(authMsg)}</p>`:""}
+  <div class="row">${signed?`<button type="button" class="btn ghost" data-signout="1">Sign out</button>`:`<button type="button" class="btn" data-signin="1">Sign in with Google</button>`}
+   <button type="button" class="btn ghost" data-export="1">Copy all my data</button></div>
+  <div class="field"><label for="f-import">Import data</label><textarea id="f-import" rows="3" placeholder="Paste data copied from the old Ray's Log here"></textarea></div>
+  <div class="row"><button type="button" class="btn ghost" data-import="1">Import and replace</button><span id="impmsg" class="ok" role="status"></span></div>
+  <p class="hint">Import replaces everything in this app with the pasted data. Use Copy all my data first if you want a backup.</p></div>`;
+}
+
+/* ---------- notes ---------- */
+function notesMap(){const n=state.notes;if(Array.isArray(n)){const m={};n.forEach((x,i)=>{m["n"+(Date.parse(x.at)||i)]=x;});return m;}return n||{};}
+const coachSorted=()=>COACH.slice().sort((a,b)=>String(b.at||"").localeCompare(String(a.at||"")));
+const newestCoach=()=>{const c=coachSorted();return c.length?String(c[0].at||""):"";};
+const fmtDay=s=>{const d=new Date(String(s).slice(0,10)+"T00:00:00");return isNaN(d)?"":d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});};
+function renderNotes(){
+ const seen=state.seenNotes||"";
+ const mine=Object.entries(notesMap()).map(([id,n])=>Object.assign({id},n)).filter(n=>n&&n.text).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+ let coach;
+ if(coachState==="loading") coach=`<p class="hint">Loading notes…</p>`;
+ else if(coachState==="off") coach=`<p class="hint">Could not load notes. Open the app once with internet and they will be kept for offline use.</p>`;
+ else if(!COACH.length) coach=`<p class="hint">No notes yet. When Claude updates your plan, the advice lands here.</p>`;
+ else coach=`<div class="notes">${coachSorted().map(n=>`<article class="nitem${String(n.at||"")>seen?" new":""}"><span class="ndate">${esc(fmtDay(n.at))}</span><span class="ntitle">${esc(n.title)}</span><p class="nbody">${esc(n.body||"")}</p></article>`).join("")}</div>`;
+ return `<section class="dayhead"><div class="eyebrow">Notes</div><h2>Notes</h2>
+  <p class="focus">Advice from Claude appears here whenever your plan is updated, so you never need to check the chat. A red dot on the Notes tab means something new. Your own notes go below.</p></section>
+ <div class="card"><h3>From Claude</h3>${coach}</div>
+ <form class="card" id="noteform"><h3>Your notes</h3>
+  <div class="field"><label for="f-note">New note</label><textarea id="f-note" rows="3" placeholder="e.g. Knee felt tight on squats today, stayed at 30 kg"></textarea></div>
+  <div class="row"><button class="btn" type="submit">Add note</button></div>
+  ${mine.length?`<div class="notes">${mine.map(n=>`<article class="nitem"><div class="row" style="justify-content:space-between"><span class="ndate">${esc(fmtDay(n.at))}</span><button type="button" class="del" data-delnote="${esc(n.id)}">Delete</button></div><p class="nbody">${esc(n.text)}</p></article>`).join("")}</div>`:`<p class="hint">Nothing yet. Write down how sessions felt, weights that worked, questions for Claude.</p>`}
+ </form>`;
+}
+function markSeen(){const n=newestCoach();if(ui.tab==="notes"&&coachState==="ready"&&n&&n>(state.seenNotes||"")){patch(["seenNotes"],n);}}
+function paintDot(){const tb=document.querySelector('#tabs [data-tab="notes"]');if(!tb)return;const unread=coachState==="ready"&&newestCoach()>(state.seenNotes||"")&&ui.tab!=="notes";let d=tb.querySelector(".dot");if(unread&&!d){d=document.createElement("span");d.className="dot";d.setAttribute("aria-label","new notes");tb.appendChild(d);}if(!unread&&d)d.remove();}
+function refreshNotes(){if(ui.tab==="notes"){const ta=$("#f-note"),draft=ta?ta.value:"";const y=window.scrollY;render();const t2=$("#f-note");if(t2)t2.value=draft;window.scrollTo(0,y);}else paintDot();}
+
+/* ---------- render + events ---------- */
+function render(){
+ document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===ui.tab));
+ renderPicker();
+ const v=$("#view");
+ v.innerHTML=ui.tab==="train"?renderTrain():ui.tab==="eat"?renderEat():ui.tab==="log"?renderLog():ui.tab==="notes"?renderNotes():renderPlan();
+ if(ui.tab==="log") drawChart();
+ markSeen(); paintDot();
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button"); if(!b) return;
+ if(b.dataset.tab){ui.tab=b.dataset.tab;try{history.replaceState(null,"","#"+ui.tab);}catch(_){}render();window.scrollTo({top:0});return;}
+ if(b.dataset.week){ui.week=+b.dataset.week;render();return;}
+ if(b.dataset.day){ui.day=+b.dataset.day;render();return;}
+ if(b.dataset.check){const k=b.dataset.check;const on=!peek("checks",ui.week)[k];patch(["checks","w"+ui.week,k],on?1:undefined);
+ b.setAttribute("aria-checked",on);b.closest(".item").classList.toggle("on",on);
+  const [n,t]=dayCount(ui.week,ui.day);const bar=$(".dayhead .bar>i");if(bar)bar.style.width=(t?n/t*100:0)+"%";
+  const lab=$(".dayhead .prog .num");if(lab)lab.textContent=lab.textContent.replace(/^\d+\/\d+/,n+"/"+t);
+  renderPicker();return;}
+ if(b.dataset.meal){const k=b.dataset.meal;patch(["meals","w"+ui.week,k],peek("meals",ui.week)[k]?undefined:1);const y=window.scrollY;render();window.scrollTo(0,y);return;}
+ if(b.dataset.pain){const v=+b.dataset.v;const cur=(state.log[TODAY]||{})[b.dataset.pain];patch(["log",TODAY,b.dataset.pain],cur===v?undefined:v);const L=state.log[TODAY]||{};
+  b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",L[b.dataset.pain]===+x.dataset.v));return;}
+ if(b.dataset.signin){signIn();return;}
+ if(b.dataset.signout){if(!b.classList.contains("arm")){b.classList.add("arm");b.textContent="Tap again to sign out";setTimeout(()=>{if(b.isConnected){b.classList.remove("arm");b.textContent="Sign out";}},3000);return;}signOutNow();return;}
+ if(b.dataset.export){const txt=JSON.stringify({app:"rays-log",exported:new Date().toISOString(),state});const ta=$("#f-import");
+  const done=ok=>{const m=$("#impmsg");if(m)m.textContent=ok?"Copied. Keep it somewhere safe.":"Select the text in the box and copy it.";};
+  try{navigator.clipboard.writeText(txt).then(()=>done(true),()=>{ta.value=txt;ta.select();done(false);});}catch(e){ta.value=txt;ta.select();done(false);}return;}
+ if(b.dataset.import){const m=$("#impmsg");let d;try{d=JSON.parse($("#f-import").value);}catch(e){m.textContent="That is not valid data. Paste the full copied text.";return;}
+  const next=d&&d.state?d.state:d;if(!next||typeof next!=="object"||!("checks" in next||"log" in next)){m.textContent="That does not look like Ray's Log data.";return;}
+  if(!b.classList.contains("arm")){b.classList.add("arm");b.textContent="Tap again to replace";setTimeout(()=>{if(b.isConnected){b.classList.remove("arm");b.textContent="Import and replace";}},4000);return;}
+  if(Array.isArray(next.notes)){const mm={};next.notes.forEach((x,i)=>{mm["n"+(Date.parse(x.at)||i)]=x;});next.notes=mm;}
+  replaceAll(next);ui.week=curWeek();render();const m2=$("#impmsg");if(m2)m2.textContent="Imported.";return;}
+ if(b.dataset.delnote){if(!b.classList.contains("arm")){b.classList.add("arm");b.textContent="Tap again";setTimeout(()=>{if(b.isConnected){b.classList.remove("arm");b.textContent="Delete";}},3000);return;}
+  patch(["notes",b.dataset.delnote],undefined);render();return;}
+ if(b.dataset.del){if(!b.classList.contains("arm")){b.classList.add("arm");b.textContent="Tap again";setTimeout(()=>{if(b.isConnected){b.classList.remove("arm");b.textContent="Delete";}},3000);return;}
+  patch(["log",b.dataset.del],undefined);render();return;}
+});
+document.addEventListener("input",e=>{
+ const t=e.target;
+ if(t.dataset.test){const v=t.value.trim();patch(["tests",t.dataset.test,"w"+t.dataset.tw],v||undefined,{debounce:true});}
+ if(t.dataset.kg){const v=t.value.trim();patch(["kg","w"+ui.week,t.dataset.kg],v||undefined,{debounce:true});}
+});
+document.addEventListener("change",e=>{
+ if(e.target.id==="f-start"&&e.target.value){patch(["start"],e.target.value);ui.week=curWeek();render();}
+ if(e.target.id==="f-date"){const L=state.log[e.target.value]||{};
+  [["f-w","w"],["f-waist","waist"],["f-knee","knee"],["f-sh","shoulder"],["f-sleep","sleep"],["f-steps","steps"]].forEach(([id,k])=>{$("#"+id).value=L[k]??"";});}
+});
+document.addEventListener("submit",e=>{
+ if(e.target.id==="noteform"){e.preventDefault();const t=$("#f-note").value.trim();if(!t)return;
+  const at=new Date().toISOString();patch(["notes","n"+Date.now()],{at,text:t.slice(0,4000)});render();return;}
+ if(e.target.id!=="logform") return; e.preventDefault();
+ const d=$("#f-date").value||TODAY; const num=id=>{const v=parseFloat($("#"+id).value.replace(",","."));return isFinite(v)?v:undefined;};
+ const L=Object.assign({},state.log[d]||{});
+ const set=(k,v,lo,hi)=>{if(v===undefined||v<lo||v>hi)delete L[k];else L[k]=v;};
+ set("w",num("f-w"),30,200);set("waist",num("f-waist"),40,200);set("knee",num("f-knee"),0,10);set("shoulder",num("f-sh"),0,10);set("sleep",num("f-sleep"),0,16);set("steps",num("f-steps"),0,100000);
+ if(!Object.keys(L).length)patch(["log",d],undefined);else ["w","waist","knee","shoulder","sleep","steps"].forEach(k=>patch(["log",d,k],L[k]));
+ render();const m=$("#logmsg");if(m)m.textContent="Saved "+new Date(d+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"});
+});
+document.getElementById("sync").addEventListener("click",()=>{if(!userRef)signIn();else{ui.tab="plan";render();setTimeout(()=>{const a=document.getElementById("account");if(a)a.scrollIntoView({block:"start"});});}});
+if(location.hostname.endsWith(".web.app"))location.replace(location.href.replace(".web.app",".firebaseapp.com"));
+initFirebase();loadCoachNotes();
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(e=>console.warn(e)));
+let rz;window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{if(ui.tab==="log")drawChart();},150);});
+render();
+</script>
+</body>
+</html>
