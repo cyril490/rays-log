@@ -504,10 +504,10 @@ const GYM_DAYS=[
 
 /* Home sessions share the gym calendar, with independent training records. */
 const HOME_PHASES=[
- {name:"Foundation",main:"2 × 8–12",iso:"2 × 15–20 s",hiit:"6 × 15 s easy / 45 s march",note:"Leave three clean reps in reserve. Start at the low end and rest 60–120 seconds between sets."},
- {name:"Build",main:"3 × 8–15",iso:"3 × 20–30 s",hiit:"8 × 20 s easy / 40 s march",note:"Add a rep when ready. Keep two reps in reserve and rest 60–120 seconds between sets."},
- {name:"Control",main:"3 × 8–12",iso:"3 × 25–35 s",hiit:"10 × 30 s steady / 30 s march",note:"Try a harder variation or lower for three seconds. Leave one or two good reps and rest up to two minutes."},
- {name:"Recovery",main:"1 × 8–10",iso:"1 × 15 s",hiit:"5 × 15 s easy / 45 s march",note:"Use easy variations. Rest as needed and compare your first sets in Log."}
+ {name:"Foundation",acc:"1 × 8–12",main:"2 × 8–12",iso:"2 × 15–20 s",hiit:"6 × 15 s easy / 45 s march",note:"Leave three clean reps in reserve. Start at the low end and rest 60–120 seconds between sets."},
+ {name:"Build",acc:"2 × 8–15",main:"3 × 8–15",iso:"3 × 20–30 s",hiit:"8 × 20 s easy / 40 s march",note:"Add a rep when ready. Keep two reps in reserve and rest 60–120 seconds between sets."},
+ {name:"Control",acc:"2 × 10–15",main:"3 × 8–12",iso:"3 × 25–35 s",hiit:"10 × 30 s steady / 30 s march",note:"Try a harder variation or lower for three seconds. Leave one or two good reps and rest up to two minutes."},
+ {name:"Recovery",acc:"1 × 8 easy",main:"1 × 8–10",iso:"1 × 15 s",hiit:"5 × 15 s easy / 45 s march",note:"Use easy variations. Rest as needed and compare your first sets in Log."}
 ];
 const homeWarm=S("Warm up",5,[
  I("March and circle your arms","3 min","Build from a gentle march to a brisk pace. Keep the arm circles small and comfortable."),
@@ -519,7 +519,12 @@ const squat=I("Tempo squat","@main","Keep heels down and knees tracking over toe
 const hinge=I("Staggered hip hinge","@main per side","Put one foot slightly behind you, toes down for balance. Push hips back over the front heel with a soft knee. Stand tall. Progress to lifting the rear foot.",{track:true});
 const bridge=I("Glute bridge","@main","Lie on your back with feet flat. Press through heels and lift hips without arching. Progress to one leg at a time, matching reps on each side.",{track:true});
 const split=I("Split squat","@main per side","Take a staggered stance. Lower straight down and press through the front foot. Touch a wall for balance. Shorten the range if needed.",{track:true});
-const strength=(moves,core)=>[homeWarm,S("Full-body strength",25,moves),S("Core and control",5,[core]),homeCool];
+const curls=I("Band biceps curl","@acc","With a long resistance band secured under both shoes, keep elbows by your ribs. Curl palms up and lower slowly. Without a suitable band, resist one wrist with the other hand for the same reps per arm.",{track:true});
+const shoulders=I("Self-resisted lateral raise","@acc per side","Bend one elbow slightly. Apply gentle downward pressure just above it with your opposite palm. Raise the arm slightly forward of your side to a comfortable height below the shoulder. Lower slowly without shrugging.",{track:true});
+const calves=I("Calf raise","@acc","Use a wall for balance. Lift both heels, pause high and lower slowly. Progress to one leg at a time. Keep the same number of reps per side.",{track:true});
+const triceps=I("Close-grip push-up","@acc","Start at a wall or on your knees. Hands just inside shoulder width, keep elbows near your sides. Lower as one unit and press away. Progress to floor reps.",{track:true});
+const hamstrings=I("Bridge walkout","@acc","Start in a low glute bridge. Take two small heel steps out and back for one rep. Keep hips level. If too challenging, hold a bridge and dig heels into the floor for two seconds per rep.",{track:true});
+const strength=(moves,core,extras)=>[homeWarm,S("Full-body strength",25,moves),S("Core and control",5,[core]),S("Muscle building",10,extras),homeCool];
 const ropeDay=(key,short,long,title)=>({key,short,long,title,cardio:true,
  focus:"Use a clear, non-slip space. If jumping bothers your knees or ankles, briskly march for the work intervals and step slowly for recovery.",
  stages:[homeWarm,S("Rope intervals",6,[
@@ -527,15 +532,15 @@ const ropeDay=(key,short,long,title)=>({key,short,long,title,cardio:true,
  S("Steady movement",12,[I("March and side-step","12 min","Alternate a minute of brisk marching with a minute of side steps. Keep enough breath to talk.")]),homeCool]});
 const HOME_DAYS=[
  {key:"mon",short:"Mon",long:"Monday",title:"A · Squat and push",focus:"Build leg strength and balance each push with a pull. Record clean reps from your first set.",
- stages:strength([squat,push,row,bridge],I("Dead bug","2 × 6 per side","Lie on your back, knees above hips. Exhale and reach opposite arm and heel away without arching. Begin with heel taps."))},
+ stages:strength([squat,push,row,bridge],I("Dead bug","2 × 6 per side","Lie on your back, knees above hips. Exhale and reach opposite arm and heel away without arching. Begin with heel taps."),[shoulders,curls])},
  ropeDay("tue","Tue","Tuesday","Rope · Rhythm and stamina"),
  {key:"wed",short:"Wed",long:"Wednesday",title:"B · Single-leg strength",focus:"Start on your weaker side. Match those reps on the other side.",
- stages:strength([split,row,push,hinge],I("Side plank","@iso per side","Elbow under shoulder, lift hips and breathe. Start on bent knees. Progress to straight legs."))},
+ stages:strength([split,row,push,hinge],I("Side plank","@iso per side","Elbow under shoulder, lift hips and breathe. Start on bent knees. Progress to straight legs."),[triceps,calves])},
  {key:"thu",short:"Thu",long:"Thursday",title:"Easy · Mobility",rest:true,focus:"Optional recovery. Take a full day off if you need it.",stages:[
  S("Move gently",10,[I("Easy march","6 min","Keep your pace relaxed."),I("Hip switches and upper-back turns","4 min","Sit with bent knees and roll both knees gently side to side. Then stand and slowly rotate your ribs each way.")])]},
  {key:"fri",short:"Fri",long:"Friday",title:"C · Balance and control",focus:"Use a steady tempo. Practise controlling side-to-side movement.",
  stages:strength([I("Lateral lunge","@main per side","Step wide and sit back over one heel. Push back to centre. Start with small weight shifts.",{track:true}),push,row,bridge],
- I("Bird dog","2 × 6 per side","From all fours reach opposite arm and leg away. Pause two seconds without twisting. Start with legs only."))},
+ I("Bird dog","2 × 6 per side","From all fours reach opposite arm and leg away. Pause two seconds without twisting. Start with legs only."),[hamstrings,shoulders])},
  ropeDay("sat","Sat","Saturday","Rope · Footwork and stamina"),
  {key:"sun",short:"Sun",long:"Sunday",title:"Rest · Weekly review",rest:true,focus:"No workout today. Review progress and make time for sleep.",stages:[
  S("Check in",5,[I("Review your training","5 min","Compare first-set reps and how you felt. In weeks 1, 4, 8 and 12 copy Monday’s first sets into Log. Note your variations in Notes.")])]}
@@ -690,7 +695,11 @@ const visible=(it,w)=>!(it.from&&w<it.from)&&!(it.until&&w>it.until)&&!(it.weeks
 const nameOf=(it,w)=>it.n5&&w>=5?it.n5:it.n;
 const cueOf=(it,w)=>it.c5&&w>=5?it.c5:it.c;
 const TICK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-const exerciseKey=(d,si,ii)=>(home()?"home-":"")+d.key+"-"+si+"-"+ii;
+const exerciseKey=(d,si,ii)=>{
+ // Keep the original cool-down ID when adding accessory work before it.
+ const stage=home()&&d.stages[4]===homeCool?([0,1,2,4,3][si]):si;
+ return (home()?"home-":"")+d.key+"-"+stage+"-"+ii;
+};
 function dayCount(w,di){const d=DAYS[di],ch=peek("checks",w);let t=0,n=0;
  d.stages.forEach((s,si)=>s.items.forEach((it,ii)=>{if(!visible(it,w))return;t++;if(ch[exerciseKey(d,si,ii)])n++;}));return [n,t];}
 function painClass(v){return v<=3?"g":v<=5?"w":"b";}
@@ -892,13 +901,23 @@ function drawChart(){
 
 /* ---------- plan ---------- */
 function homePlan(){
- return `<section class="dayhead"><div class="eyebrow">Home · 12 weeks</div><h2>Strength and stamina</h2>
+ return `<section class="dayhead"><div class="eyebrow">Home · 12 weeks</div><h2>Muscle and strength at home</h2>
  <p class="focus">Build muscle with progressively harder sets. Train balance and trunk control, then use the rope for conditioning.</p></section>
  <div class="card plan"><h3>Your week</h3><table>${HOME_DAYS.map(d=>`<tr><th>${d.short}</th><td>${d.title}</td></tr>`).join("")}</table></div>
  <div class="card plan"><h3>How to progress</h3>
  <p>Complete all sets of one exercise before moving on. Rest longer if your breathing or technique needs it. For one-sided exercises record the weaker side.</p>
  <ul class="rules">${HOME_PHASES.map((p,i)=>`<li><b>${["Weeks 1–4","Weeks 5–8","Weeks 9–11","Week 12"][i]} · ${p.main}</b> · ${p.note}</li>`).join("")}</ul>
  <p>Once every set reaches the top of the range twice with good form, try a harder variation or a slower descent. Return to the bottom of the range. Keep the same variation for comparisons.</p></div>
+ <div class="card plan"><h3>Muscle building</h3>
+ <p>Monday adds shoulders and biceps. Wednesday adds triceps and calves. Friday adds hamstrings and shoulders. Rest 60–90 seconds between these sets, or longer if needed. Keep about two clean reps in reserve.</p>
+ <p>If the band feels light for rows, pause at your ribs and slow the return. When that becomes easy, use the self-resisted variation and gradually increase hand pressure. Log the variation in Notes.</p></div>
+ <div class="card plan"><h3>From your playlist</h3>
+ <p>Optional videos for ideas. Follow Train for sets and equipment substitutions. Skip moves that need bars, weights or anchors.</p>
+ <ul class="rules">
+ <li><a href="https://www.youtube.com/watch?v=ruNiBD_H47E" target="_blank" rel="noopener">Building muscle at home</a></li>
+ <li><a href="https://www.youtube.com/watch?v=vczr0WuYK9g" target="_blank" rel="noopener">Beginner calisthenics and strength</a></li>
+ <li><a href="https://www.youtube.com/watch?v=UDhuaNieats" target="_blank" rel="noopener">Boxer skip technique</a></li>
+ </ul></div>
  <div class="card plan"><h3>Equipment and recovery</h3><p>Use a long elastic band rated for resistance work. Check for tears and stay within its stretch limit. For a mini band or stretch strap, use the self-resisted row in Train. No door anchor needed.</p>
  <p>Build up rope time gradually. Use marching whenever space, flooring or joints make skipping uncomfortable. Stop painful movements. Get persistent pain assessed.</p></div>
  <div class="card plan"><h3>Track the trend</h3><p>Compare your waist, weekly average weight and clean reps every four weeks. A smaller waist and stronger sets can be progress even if weight stays steady. Include protein at meals and allow time for sleep. Existing food and weight targets are from the gym plan and may need adjusting.</p></div>
