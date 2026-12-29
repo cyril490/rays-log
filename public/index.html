@@ -226,7 +226,7 @@ td.num,th.num{text-align:right}
 
 <script>
 /* ---------- program data ---------- */
-const PHASES=[
+const GYM_PHASES=[
  {name:"Foundation",weeks:"Weeks 1 to 4",main:"3 × 8 to 10",iso:"4 × 20 to 30 s at 7/10",acc:"3 × 10 to 12",z2:"20 min",hiit:"6 rounds: 30 s hard, 60 s easy",
   note:"<b>Foundation.</b> Learn clean form. Stop every set with 2 to 3 reps still in the tank. Pick weights you can control on a 3 second lowering."},
  {name:"Build",weeks:"Weeks 5 to 8",main:"4 × 6 to 8 · rest 3 min",iso:"4 × 30 to 40 s at 7/10",acc:"3 × 8 to 10",z2:"25 min",hiit:"8 rounds: 30 s hard, 60 s easy",
@@ -253,7 +253,7 @@ const EVE_UP=()=>[
  I("Lying spinal twist","45 s per side","Knees to one side, look the other way, breathe."),
  I("Child's pose breathing","1 min","Slow breaths into the back.")];
 
-const DAYS=[
+const GYM_DAYS=[
 {key:"mon",short:"Mon",long:"Monday",title:"Upper A · Push strength and skills",focus:"Handstand and L sit skill path, bench press, rows and shoulder blade control.",stages:[
  S("Warm up",5,[
   I("Cycle or brisk incline walk","5 min, easy pace","Get warm and lightly sweaty, not tired. You should be able to talk."),
@@ -502,12 +502,52 @@ const DAYS=[
 ]}
 ];
 
+/* Home sessions share the gym calendar, with independent training records. */
+const HOME_PHASES=[
+ {name:"Foundation",main:"2 × 8–12",iso:"2 × 15–20 s",hiit:"6 × 15 s easy / 45 s march",note:"Leave three clean reps in reserve. Start at the low end and rest 60–120 seconds between sets."},
+ {name:"Build",main:"3 × 8–15",iso:"3 × 20–30 s",hiit:"8 × 20 s easy / 40 s march",note:"Add a rep when ready. Keep two reps in reserve and rest 60–120 seconds between sets."},
+ {name:"Control",main:"3 × 8–12",iso:"3 × 25–35 s",hiit:"10 × 30 s steady / 30 s march",note:"Try a harder variation or lower for three seconds. Leave one or two good reps and rest up to two minutes."},
+ {name:"Recovery",main:"1 × 8–10",iso:"1 × 15 s",hiit:"5 × 15 s easy / 45 s march",note:"Use easy variations. Rest as needed and compare your first sets in Log."}
+];
+const homeWarm=S("Warm up",5,[
+ I("March and circle your arms","3 min","Build from a gentle march to a brisk pace. Keep the arm circles small and comfortable."),
+ I("Squat and hinge rehearsal","2 min","Alternate five shallow squats with five hip hinges. Move slowly through a comfortable range.")]);
+const homeCool=S("Cool down",3,[I("Easy steps and breathing","3 min","Slow your steps until breathing feels easy. Relax your shoulders.")]);
+const push=I("Push-up","@main","Brace from shoulders to heels. Lower with elbows angled slightly back. Start against a wall or on knees, then move to full reps. Pause near the floor to progress.",{track:true});
+const row=I("Bent-over band row","@main","Stand on the middle of a long resistance band with both shoes. Hinge, keep your back steady and draw elbows toward hips. Lower slowly. Short or nonelastic strap? Row one arm at a time while the opposite hand resists at the wrist, same reps per side.",{track:true});
+const squat=I("Tempo squat","@main","Keep heels down and knees tracking over toes. Sit down between your hips, then drive up. Start shallow. Add a pause at the bottom when ready.",{track:true});
+const hinge=I("Staggered hip hinge","@main per side","Put one foot slightly behind you, toes down for balance. Push hips back over the front heel with a soft knee. Stand tall. Progress to lifting the rear foot.",{track:true});
+const bridge=I("Glute bridge","@main","Lie on your back with feet flat. Press through heels and lift hips without arching. Progress to one leg at a time, matching reps on each side.",{track:true});
+const split=I("Split squat","@main per side","Take a staggered stance. Lower straight down and press through the front foot. Touch a wall for balance. Shorten the range if needed.",{track:true});
+const strength=(moves,core)=>[homeWarm,S("Full-body strength",25,moves),S("Core and control",5,[core]),homeCool];
+const ropeDay=(key,short,long,title)=>({key,short,long,title,cardio:true,
+ focus:"Use a clear, non-slip space. If jumping bothers your knees or ankles, briskly march for the work intervals and step slowly for recovery.",
+ stages:[homeWarm,S("Rope intervals",6,[
+ I("Low skips or fast marching","@hiit","One round lasts a minute. Turn the rope from your wrists and land softly with small jumps. Keep a conversational pace. Repeat the previous dose if needed.")]),
+ S("Steady movement",12,[I("March and side-step","12 min","Alternate a minute of brisk marching with a minute of side steps. Keep enough breath to talk.")]),homeCool]});
+const HOME_DAYS=[
+ {key:"mon",short:"Mon",long:"Monday",title:"A · Squat and push",focus:"Build leg strength and balance each push with a pull. Record clean reps from your first set.",
+ stages:strength([squat,push,row,bridge],I("Dead bug","2 × 6 per side","Lie on your back, knees above hips. Exhale and reach opposite arm and heel away without arching. Begin with heel taps."))},
+ ropeDay("tue","Tue","Tuesday","Rope · Rhythm and stamina"),
+ {key:"wed",short:"Wed",long:"Wednesday",title:"B · Single-leg strength",focus:"Start on your weaker side. Match those reps on the other side.",
+ stages:strength([split,row,push,hinge],I("Side plank","@iso per side","Elbow under shoulder, lift hips and breathe. Start on bent knees. Progress to straight legs."))},
+ {key:"thu",short:"Thu",long:"Thursday",title:"Easy · Mobility",rest:true,focus:"Optional recovery. Take a full day off if you need it.",stages:[
+ S("Move gently",10,[I("Easy march","6 min","Keep your pace relaxed."),I("Hip switches and upper-back turns","4 min","Sit with bent knees and roll both knees gently side to side. Then stand and slowly rotate your ribs each way.")])]},
+ {key:"fri",short:"Fri",long:"Friday",title:"C · Balance and control",focus:"Use a steady tempo. Practise controlling side-to-side movement.",
+ stages:strength([I("Lateral lunge","@main per side","Step wide and sit back over one heel. Push back to centre. Start with small weight shifts.",{track:true}),push,row,bridge],
+ I("Bird dog","2 × 6 per side","From all fours reach opposite arm and leg away. Pause two seconds without twisting. Start with legs only."))},
+ ropeDay("sat","Sat","Saturday","Rope · Footwork and stamina"),
+ {key:"sun",short:"Sun",long:"Sunday",title:"Rest · Weekly review",rest:true,focus:"No workout today. Review progress and make time for sleep.",stages:[
+ S("Check in",5,[I("Review your training","5 min","Compare first-set reps and how you felt. In weeks 1, 4, 8 and 12 copy Monday’s first sets into Log. Note your variations in Notes.")])]}
+];
+const HOME_TESTS=[["homePush","Push-up","reps"],["homeRow","Row","reps"],["homeSquat","Squat","reps"]];
+
 /* meals */
 const LUNCH=["<b>150 g chicken breast</b> curry (skinless)","<b>150 g mathi meen</b> kuzhambu","<b>50 g soya chunks (meal maker)</b> curry + 1 boiled egg","<b>150 g chicken breast</b> pepper fry (1 tsp oil)","<b>150 g mathi meen</b> kuzhambu","<b>Egg kuzhambu</b>: 2 whole eggs + 2 extra whites","<b>Seer fish or mathi</b> on tava (1 tsp oil) + <b>1 extra cup rice</b> (refeed)"];
 const DINNER=["<b>50 g soya chunk</b> masala","<b>4 egg white</b> bhurji + small cup dal","<b>50 g soya chunk</b> kurma","<b>4 egg white</b> bhurji + small cup dal","<b>50 g soya chunk</b> masala","<b>Chana dal</b> + 3 egg whites","<b>50 g soya chunk</b> curry + 1 banana (refeed)"];
 function meals(di){return [
  {t:"5:30 AM",n:"Wake up",x:"500 ml water + 1 amla (nellikai) or half a lemon in water",p:0,k:15},
- {t:"5:50 AM",n:"Before gym",x:"1 banana. Black coffee or tea without sugar if you like.",p:1,k:110},
+ {t:"5:50 AM",n:"Before training",x:"1 banana. Black coffee or tea without sugar if you like.",p:1,k:110},
  {t:"8:00 AM",n:"Breakfast",x:"<b>2 whole eggs + 3 egg whites</b> (boiled or bhurji in 1 tsp gingelly oil), 2 oats or ragi dosa (40 g flour), small cup sambar",p:32,k:560},
  {t:"11:00 AM",n:"Mid morning",x:"1 guava (or orange or papaya bowl) + 250 ml buttermilk with 1 tbsp roasted flax (ali vidhai) powder",p:5,k:170},
  {t:"1:30 PM",n:"Lunch",x:"1 cup cooked rice (150 g), "+LUNCH[di]+", small cup paruppu, keerai or vendakkai poriyal, 100 g curd",p:45,k:di===6?880:680},
@@ -520,7 +560,7 @@ function meals(di){return [
 const START_DEFAULT="2026-10-26", START_KG=80, GOAL_KG=74;
 const LS="keeranur-strength-log-v1";
 const blank=()=>({v:1,start:START_DEFAULT,checks:{},kg:{},meals:{},log:{},tests:{}});
-const TESTS=[["wall","Wall sit","s"],["pushhold","Push up bottom hold","s"],["hang","Dead hang","s"],["calf","Calf hold, weaker leg","s"],["pushups","Max push ups","reps"],["pullups","Max pull ups (or flexed arm hang s)","reps"],
+const GYM_TESTS=[["wall","Wall sit","s"],["pushhold","Push up bottom hold","s"],["hang","Dead hang","s"],["calf","Calf hold, weaker leg","s"],["pushups","Max push ups","reps"],["pullups","Max pull ups (or flexed arm hang s)","reps"],
  ["hs","Wall handstand or pike hold","s"],["lsit","Best L sit stage hold","s"],["pistol","Box pistol, lowest box","cm"],["broad","Standing broad jump","cm"],["vert","Vertical jump (jump and reach minus standing reach)","cm"],
  ["toe","Toe touch, legs straight (+ past toes, minus short)","cm"],["ktw","Knee to wall, weaker ankle","cm"],["squat","Deep squat hold, heels down","s"],["bridge","Bridge or table top hold","s"]];
 const TEST_WEEKS=[1,4,8,12];
@@ -532,7 +572,15 @@ const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const TODAY=iso(new Date());
 const dayMs=864e5;
 const toT=s=>new Date(s+"T00:00:00").getTime();
-function curWeek(){const diff=Math.floor((toT(TODAY)-toT(state.start))/dayMs);return Math.min(12,Math.max(1,Math.floor(diff/7)+1));}
+let DAYS,PHASES,TESTS;
+const home=()=>state.program!=="gym";
+function homeStart(){
+ const date=new Date();
+ date.setDate(date.getDate()-todayIdx);
+ return state.homeStart||iso(date);
+}
+function beginHome(){if(home()&&!state.homeStart)patch(["homeStart"],homeStart());}
+function curWeek(){const diff=Math.floor((toT(TODAY)-toT(home()?homeStart():state.start))/dayMs);return Math.min(12,Math.max(1,Math.floor(diff/7)+1));}
 const todayIdx=(new Date().getDay()+6)%7;
 
 const ui={tab:"train",week:curWeek(),day:todayIdx};
@@ -605,7 +653,9 @@ async function initFirebase(){
      return;}
     const next=Object.assign(blank(),snap.data());
     const changed=JSON.stringify(next)!==JSON.stringify(state);
+    const calendarChanged=state.program!==next.program||state.homeStart!==next.homeStart||state.start!==next.start;
     state=next;saveLocal();
+    if(calendarChanged)ui.week=curWeek();
     setSync(snap.metadata.hasPendingWrites||snap.metadata.fromCache?"pending":"cloud");
     if(changed){ui.week=Math.min(ui.week,12);scheduleRender();}
    },e=>{console.warn(e);setSync("local");});
@@ -634,14 +684,15 @@ async function loadCoachNotes(){
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const bucket=(k,w)=>(state[k]["w"+w]=state[k]["w"+w]||{});
-const peek=(k,w)=>state[k]["w"+w]||{};
+const peek=(k,w)=>state[k]?.["w"+w]||{};
 const dose=(d,w)=>{const P=PHASES[phaseOf(w)];return d.replace("@main",P.main).replace("@iso",P.iso).replace("@acc",P.acc).replace("@z2",P.z2).replace("@hiit",P.hiit);};
 const visible=(it,w)=>!(it.from&&w<it.from)&&!(it.until&&w>it.until)&&!(it.weeks&&!it.weeks.includes(w));
 const nameOf=(it,w)=>it.n5&&w>=5?it.n5:it.n;
 const cueOf=(it,w)=>it.c5&&w>=5?it.c5:it.c;
 const TICK='<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const exerciseKey=(d,si,ii)=>(home()?"home-":"")+d.key+"-"+si+"-"+ii;
 function dayCount(w,di){const d=DAYS[di],ch=peek("checks",w);let t=0,n=0;
- d.stages.forEach((s,si)=>s.items.forEach((it,ii)=>{if(!visible(it,w))return;t++;if(ch[d.key+"-"+si+"-"+ii])n++;}));return [n,t];}
+ d.stages.forEach((s,si)=>s.items.forEach((it,ii)=>{if(!visible(it,w))return;t++;if(ch[exerciseKey(d,si,ii)])n++;}));return [n,t];}
 function painClass(v){return v<=3?"g":v<=5?"w":"b";}
 
 /* ---------- pickers ---------- */
@@ -656,27 +707,29 @@ function renderPicker(){
 
 /* ---------- train ---------- */
 function renderTrain(){
- const w=ui.week,di=ui.day,d=DAYS[di],P=PHASES[phaseOf(w)],ch=peek("checks",w),kg=peek("kg",w),prev=peek("kg",w-1);
+ const w=ui.week,di=ui.day,selected=DAYS[di],P=PHASES[phaseOf(w)],ch=peek("checks",w),kg=peek(home()?"reps":"kg",w),prev=peek(home()?"reps":"kg",w-1);
  const [n,t]=dayCount(w,di);
+ let d=selected;
+ if(d.cardio) d={...d,stages:d.stages.map((s,i)=>i===1?{...s,min:parseInt(P.hiit,10)}:s)};
  let clock=0;
  const total=d.stages.reduce((a,s)=>a+(s.evening?0:s.min),0);
  let h=`<section class="dayhead">
-  <div class="eyebrow">Week ${w} · ${P.name} · ${d.long}</div>
+  <div class="eyebrow">${home()?"Home · ":""}Week ${w} · ${P.name} · ${d.long}</div>
   <h2>${d.title}</h2>
   <p class="focus">${d.focus}</p>
-  <div class="prog"><div class="bar"><i style="width:${t?n/t*100:0}%"></i></div><span class="num">${n}/${t} done · gym about ${total} min</span></div>
-  ${d.rest?"":`<div class="note">${P.note}</div>`}
+  <div class="prog"><div class="bar"><i style="width:${t?n/t*100:0}%"></i></div><span class="num">${n}/${t} done · ${home()?"home":"gym"} about ${total} min</span></div>
+  ${d.rest||d.cardio?"":`<div class="note">${P.note}</div>`}
  </section>`;
  d.stages.forEach((s,si)=>{
   const a=clock,b=clock+(s.evening?0:s.min);clock=b;
   h+=`<section class="stage"><div class="stagehead"><span class="n">${s.evening?"PM":si+1}</span><h3>${s.name}</h3><span class="t">${s.evening?"before bed · "+s.min+" min":d.rest?s.min+" min":"min "+a+" to "+b}</span></div><ul class="items">`;
   s.items.forEach((it,ii)=>{
    if(!visible(it,w)) return;
-   const k=d.key+"-"+si+"-"+ii,on=!!ch[k];
+   const k=exerciseKey(d,si,ii),on=!!ch[k];
    h+=`<li class="item${on?" on":""}">
     <button class="chk" role="checkbox" aria-checked="${on}" data-check="${k}" aria-label="Done: ${esc(nameOf(it,w))}">${TICK}</button>
     <details><summary><span class="iname">${esc(nameOf(it,w))}</span><span class="idose">${esc(dose(it.d,w))}<span class="more">· how</span></span></summary><p class="cue">${esc(cueOf(it,w))}</p></details>
-    ${it.kg?`<label class="kg"><input id="kg-${w}-${k}" inputmode="decimal" data-kg="${k}" value="${esc(kg[k]||"")}" placeholder="${esc(prev[k]||"")}" aria-label="Weight used in kg"><span>kg</span></label>`:"<span></span>"}
+    ${it.track?`<label class="kg"><input type="number" min="0" inputmode="numeric" data-reps="${k}" value="${esc(kg[k]||"")}" placeholder="${esc(prev[k]||"")}" aria-label="First set reps for ${esc(it.n)}"><span>reps</span></label>`:it.kg?`<label class="kg"><input id="kg-${w}-${k}" inputmode="decimal" data-kg="${k}" value="${esc(kg[k]||"")}" placeholder="${esc(prev[k]||"")}" aria-label="Weight used in kg"><span>kg</span></label>`:"<span></span>"}
    </li>`;
   });
   h+=`</ul></section>`;
@@ -684,10 +737,11 @@ function renderTrain(){
  if(!d.rest){
   const L=state.log[TODAY]||{};
   h+=`<div class="card"><h3>Pain check, today</h3>
-   <p class="hint">0 = nothing, 10 = worst. 0 to 3 is fine to train. 4 to 5: drop the weight 20% and shorten the range. Above 5: skip that exercise.</p>
+   <p class="hint">0 = no pain, 10 = worst pain. Stop painful movements. Seek advice if pain persists.</p>
    ${["knee","shoulder"].map(p=>`<div class="field"><label>${p==="knee"?"Knee":"Shoulder blade"}</label><div class="scale">${Array.from({length:11},(_,v)=>`<button data-pain="${p}" data-v="${v}" class="${painClass(v)}" aria-pressed="${L[p]===v}">${v}</button>`).join("")}</div></div>`).join("")}
   </div>`;
  }
+ if(home())return h+(d.rest||d.cardio?"":`<p class="hint">Record first-set reps. Faded numbers show last week. When all sets reach the top twice, slow the lowering or use a harder variation. See Plan for details.</p>`);
  h+=`<p class="hint" style="margin-top:14px">Weights you type are saved per week. Last week's number shows faded in the box. When every set hits the top of the rep range with good form, add 2.5 kg on upper lifts or 5 kg on lower lifts next week.</p>`;
  return h;
 }
@@ -727,7 +781,7 @@ function renderEat(){
   <li>Sunday is a refeed day: extra rice and fruit refill your muscles and support thyroid and leptin.</li></ul></div>
  <div class="card"><h3>Adjusting calories</h3><ul class="rules">
   <li>Weekly average dropping less than 0.3 kg for 2 weeks in a row: remove half a cup of rice at lunch.</li>
-  <li>Dropping more than 0.8 kg a week or feeling weak in the gym: add 1 banana and half a cup of rice.</li>
+  <li>Dropping more than 0.8 kg a week or feeling weak during training: add 1 banana and half a cup of rice.</li>
   <li>Strength going up and waist going down: change nothing.</li></ul></div>
  <div class="card"><h3>Weekly shopping list</h3><div class="tbl"><table>
   <tr><th>Item</th><th class="num">Per week</th></tr>
@@ -757,7 +811,7 @@ function renderLog(){
  const as=avg(last7.filter(e=>typeof e.shoulder==="number").map(e=>e.shoulder));
  const L=state.log[TODAY]||{};
  const fmt=(v,dp=1)=>v==null?"none yet":v.toFixed(dp);
- let h=`<section class="dayhead"><div class="eyebrow">Week ${curWeek()} of 12 · started ${new Date(state.start+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"})}</div><h2>Progress log</h2>
+ let h=`<section class="dayhead"><div class="eyebrow">Week ${curWeek()} of 12 · started ${new Date((home()?homeStart():state.start)+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"})}</div><h2>Progress log</h2>
   <p class="focus">Weigh yourself each morning after the toilet, before food. Judge progress by the 7 day average and your waist, not by single days.</p></section>
  <div class="stats">
   <div class="tile"><small>Start</small><b>${START_KG.toFixed(1)} kg</b><em>goal about ${GOAL_KG} kg by week 12</em></div>
@@ -783,8 +837,8 @@ function renderLog(){
   </div>
   <div class="row"><button class="btn" type="submit">Save day</button><span id="logmsg" class="ok" role="status"></span></div>
  </form>
- <div class="card"><h3>Hold and strength tests</h3>
-  <p class="hint">Test on the Sunday of weeks 1, 4, 8 and 12. Count only seconds with good form. Toe touch: stand on a step, legs straight, measure how far your fingers go past the toes (minus if short). Early jumps come from your nervous system; the big tendon changes show at 8 to 12 weeks.</p>
+ <div class="card"><h3>${home()?"Home benchmarks":"Hold and strength tests"}</h3>
+  <p class="hint">${home()?"Copy Monday’s first set in weeks 1, 4, 8 and 12. Compare the same variation.":`Test on the Sunday of weeks 1, 4, 8 and 12. Count only seconds with good form. Toe touch: stand on a step, legs straight, measure how far your fingers go past the toes (minus if short). Early jumps come from your nervous system; the big tendon changes show at 8 to 12 weeks.`}</p>
   <div class="tbl"><table><tr><th>Test</th>${TEST_WEEKS.map(w=>`<th class="num">Wk ${w}</th>`).join("")}</tr>
   ${TESTS.map(([k,n,u])=>`<tr><td>${n} <span class="hint">(${u})</span></td>${TEST_WEEKS.map(w=>`<td class="num"><input id="t-${k}-${w}" data-test="${k}" data-tw="${w}" inputmode="numeric" value="${esc(((state.tests||{})[k]||{})["w"+w]??"")}" aria-label="${n} week ${w}" style="width:56px;padding:6px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-family:var(--f-mono);text-align:right"></td>`).join("")}</tr>`).join("")}
   </table></div></div>
@@ -837,7 +891,25 @@ function drawChart(){
 }
 
 /* ---------- plan ---------- */
+function homePlan(){
+ return `<section class="dayhead"><div class="eyebrow">Home · 12 weeks</div><h2>Strength and stamina</h2>
+ <p class="focus">Build muscle with progressively harder sets. Train balance and trunk control, then use the rope for conditioning.</p></section>
+ <div class="card plan"><h3>Your week</h3><table>${HOME_DAYS.map(d=>`<tr><th>${d.short}</th><td>${d.title}</td></tr>`).join("")}</table></div>
+ <div class="card plan"><h3>How to progress</h3>
+ <p>Complete all sets of one exercise before moving on. Rest longer if your breathing or technique needs it. For one-sided exercises record the weaker side.</p>
+ <ul class="rules">${HOME_PHASES.map((p,i)=>`<li><b>${["Weeks 1–4","Weeks 5–8","Weeks 9–11","Week 12"][i]} · ${p.main}</b> · ${p.note}</li>`).join("")}</ul>
+ <p>Once every set reaches the top of the range twice with good form, try a harder variation or a slower descent. Return to the bottom of the range. Keep the same variation for comparisons.</p></div>
+ <div class="card plan"><h3>Equipment and recovery</h3><p>Use a long elastic band rated for resistance work. Check for tears and stay within its stretch limit. For a mini band or stretch strap, use the self-resisted row in Train. No door anchor needed.</p>
+ <p>Build up rope time gradually. Use marching whenever space, flooring or joints make skipping uncomfortable. Stop painful movements. Get persistent pain assessed.</p></div>
+ <div class="card plan"><h3>Track the trend</h3><p>Compare your waist, weekly average weight and clean reps every four weeks. A smaller waist and stronger sets can be progress even if weight stays steady. Include protein at meals and allow time for sleep. Existing food and weight targets are from the gym plan and may need adjusting.</p></div>
+ <div class="card plan"><h3>Home start date</h3><div class="field"><label for="f-home">Monday of week 1</label><input type="date" id="f-home" value="${homeStart()}"></div><p class="hint">Defaults to this Monday when you first record a home exercise. Changing dates keeps entries in their original week numbers.</p></div>
+ <div class="card plan"><h3>Your starting point</h3>${profileHtml()}</div>${accountHtml()}`;
+}
+
 function renderPlan(){
+ return '<div class="card"><h3>Training plan</h3><button class="btn" data-program="'+(home()?'gym':'home')+'">Switch to '+(home()?'gym':'home')+'</button><p class="hint">Separate workouts and tests. Food and daily logs are shared.</p></div>'+(home()?homePlan():gymPlan());
+}
+function gymPlan(){
  return `<section class="dayhead plan"><div class="eyebrow">12 week plan · started ${state.start}</div><h2>How this plan works</h2>
  <p class="focus">Strength first, lean and mobile, tendons that can take load. Every training day runs in the same order: warm up, mobility and prehab, tendon primer, main strength, flexibility, warm down.</p></section>
  <div class="card plan"><h3>Your starting point</h3>${profileHtml()}</div>
@@ -997,7 +1069,7 @@ function renderNotes(){
  else coach=`<div class="notes">${coachSorted().map(n=>`<article class="nitem${String(n.at||"")>seen?" new":""}"><span class="ndate">${esc(fmtDay(n.at))}</span><span class="ntitle">${esc(n.title)}</span><p class="nbody">${esc(n.body||"")}</p></article>`).join("")}</div>`;
  return `<section class="dayhead"><div class="eyebrow">Notes</div><h2>Notes</h2>
   <p class="focus">Advice from Claude appears here whenever your plan is updated, so you never need to check the chat. A red dot on the Notes tab means something new. Your own notes go below.</p></section>
- <div class="card"><h3>From Claude</h3>${coach}</div>
+ <div class="card">${home()?"<details><summary>Archived gym advice</summary>"+coach+"</details>":"<h3>From Claude</h3>"+coach}</div>
  <form class="card" id="noteform"><h3>Your notes</h3>
   <div class="field"><label for="f-note">New note</label><textarea id="f-note" rows="3" placeholder="e.g. Knee felt tight on squats today, stayed at 30 kg"></textarea></div>
   <div class="row"><button class="btn" type="submit">Add note</button></div>
@@ -1010,6 +1082,9 @@ function refreshNotes(){if(ui.tab==="notes"){const ta=$("#f-note"),draft=ta?ta.v
 
 /* ---------- render + events ---------- */
 function render(){
+ DAYS=home()?HOME_DAYS:GYM_DAYS;
+ PHASES=home()?HOME_PHASES:GYM_PHASES;
+ TESTS=home()?HOME_TESTS:GYM_TESTS;
  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===ui.tab));
  renderPicker();
  const v=$("#view");
@@ -1019,10 +1094,11 @@ function render(){
 }
 document.addEventListener("click",e=>{
  const b=e.target.closest("button"); if(!b) return;
+ if(b.dataset.program){patch(["program"],b.dataset.program);ui.week=curWeek();render();return;}
  if(b.dataset.tab){ui.tab=b.dataset.tab;try{history.replaceState(null,"","#"+ui.tab);}catch(_){}render();window.scrollTo({top:0});return;}
  if(b.dataset.week){ui.week=+b.dataset.week;render();return;}
  if(b.dataset.day){ui.day=+b.dataset.day;render();return;}
- if(b.dataset.check){const k=b.dataset.check;const on=!peek("checks",ui.week)[k];patch(["checks","w"+ui.week,k],on?1:undefined);
+ if(b.dataset.check){beginHome();const k=b.dataset.check;const on=!peek("checks",ui.week)[k];patch(["checks","w"+ui.week,k],on?1:undefined);
  b.setAttribute("aria-checked",on);b.closest(".item").classList.toggle("on",on);
   const [n,t]=dayCount(ui.week,ui.day);const bar=$(".dayhead .bar>i");if(bar)bar.style.width=(t?n/t*100:0)+"%";
   const lab=$(".dayhead .prog .num");if(lab)lab.textContent=lab.textContent.replace(/^\d+\/\d+/,n+"/"+t);
@@ -1047,10 +1123,12 @@ document.addEventListener("click",e=>{
 });
 document.addEventListener("input",e=>{
  const t=e.target;
- if(t.dataset.test){const v=t.value.trim();patch(["tests",t.dataset.test,"w"+t.dataset.tw],v||undefined,{debounce:true});}
+ if(t.dataset.test){beginHome();const v=t.value.trim();patch(["tests",t.dataset.test,"w"+t.dataset.tw],v||undefined,{debounce:true});}
+ if(t.dataset.reps&&t.validity.valid){beginHome();patch(["reps","w"+ui.week,t.dataset.reps],t.value||undefined,{debounce:true});}
  if(t.dataset.kg){const v=t.value.trim();patch(["kg","w"+ui.week,t.dataset.kg],v||undefined,{debounce:true});}
 });
 document.addEventListener("change",e=>{
+ if(e.target.id==="f-home"&&e.target.value){patch(["homeStart"],e.target.value);ui.week=curWeek();render();}
  if(e.target.id==="f-start"&&e.target.value){patch(["start"],e.target.value);ui.week=curWeek();render();}
  if(e.target.id==="f-date"){const L=state.log[e.target.value]||{};
   [["f-w","w"],["f-waist","waist"],["f-knee","knee"],["f-sh","shoulder"],["f-sleep","sleep"],["f-steps","steps"]].forEach(([id,k])=>{$("#"+id).value=L[k]??"";});}
